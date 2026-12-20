@@ -69,7 +69,8 @@ Spotify modifie souvent son interface de programmation : **tout appel à Spotify
 - **Listes** : `GET /playlists/{id}/items` (100 par page, `next`), morceau sous `item` (anciennement
   `track`) ; `GET /playlists/{id}` : total sous `items.total` (anciennement `tracks.total`).
   **Vérifié le 20/12/2026 : le contenu des listes d'autres utilisateurs est lisible.** Les listes créées
-  par Spotify lui-même renvoient une erreur 404 (documentation, non testé).
+  par Spotify lui-même (« This Is… ») sont **inutilisables** (testé le 20/12/2026 : ni contenu ni nombre
+  de morceaux fournis) : à refuser avec un message clair à l'ajout d'une liste dans un thème.
   Plan de secours prêt si cela changeait : `lancerDansListe` (lecture par n° dans la liste, titre connu
   ensuite par `currently-playing`).
 
