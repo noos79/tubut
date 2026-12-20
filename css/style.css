@@ -1,0 +1,96 @@
+/* Les couleurs, polices et traits viennent de charte.css (chargé avant ce fichier) */
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: var(--police-texte);
+  font-weight: var(--graisse-texte);
+  font-size: var(--taille-texte);
+  color: var(--encre);
+  background: var(--fond);
+  -webkit-tap-highlight-color: transparent;
+}
+
+header {
+  padding: 14px 16px;
+  border-bottom: var(--trait-separation) solid var(--encre);
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: var(--graisse-titre);
+}
+
+main {
+  max-width: 640px;
+  padding: 16px;
+}
+
+/* Un bloc par partie du test, titre en étiquette noire */
+.bloc { margin-bottom: 28px; }
+
+.etiquette {
+  display: inline-block;
+  background: var(--bouton-fond);
+  color: var(--bouton-texte);
+  border-radius: var(--arrondi-pilule);
+  padding: 6px 14px;
+  font-family: var(--police-bouton);
+  text-transform: lowercase;
+  margin: 0 0 10px;
+  font-size: var(--taille-texte);
+  font-weight: var(--graisse-bouton);
+}
+
+.ligne {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 8px 0;
+}
+
+/* Bouton de la charte : pastille noire, texte blanc, minuscules ; couleurs inversées au toucher */
+.bouton {
+  background: var(--bouton-fond);
+  color: var(--bouton-texte);
+  border: 1px solid var(--bouton-fond);
+  border-radius: var(--arrondi-pilule);
+  padding: 10px 18px;
+  font-family: var(--police-bouton);
+  font-size: var(--taille-texte);
+  font-weight: var(--graisse-bouton);
+  text-transform: lowercase;
+  cursor: pointer;
+}
+
+.bouton:active {
+  background: var(--bouton-texte);
+  color: var(--bouton-fond);
+}
+
+.bouton:disabled { opacity: 0.35; cursor: default; }
+
+input[type="text"] {
+  flex: 1;
+  min-width: 200px;
+  font: inherit;
+  border: none;
+  border-bottom: 1px solid var(--encre);
+  padding: 6px 2px;
+}
+
+select { font: inherit; padding: 4px; }
+
+.info { color: var(--encre-douce); margin: 6px 0; }
+
+/* Journal du test : chaque appel à Spotify et sa réponse */
+#journal {
+  white-space: pre-wrap;
+  font-size: 0.85rem;
+  color: var(--encre-douce);
+  border-top: 1px solid var(--trait);
+  padding-top: 8px;
+}

@@ -1,0 +1,53 @@
+/* =====================================================================
+   CHARTE GRAPHIQUE (reprise de RepeR)
+   Toutes les valeurs de la charte : couleurs, polices, traits, formes.
+   style.css les utilise sans jamais écrire une couleur ou une police en dur.
+   ===================================================================== */
+
+/* ===== Polices (fichiers dans le dépôt, licence SIL OFL dans polices/) ===== */
+
+/* Roboto Condensed : texte courant (400) et titres (600). Fichier « variable » : toutes les graisses */
+@font-face {
+  font-family: "Roboto Condensed";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../polices/roboto-condensed.woff2") format("woff2");
+}
+
+/* Dosis : boutons et étiquettes */
+@font-face {
+  font-family: "Dosis";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("../polices/dosis.woff2") format("woff2");
+}
+
+:root {
+  /* ----- Polices ----- */
+  --police-texte: "Roboto Condensed", "Arial Narrow", sans-serif;
+  --police-bouton: "Dosis", sans-serif;
+  --graisse-texte: 400;
+  --graisse-titre: 600;
+  --graisse-bouton: 400;
+  --taille-texte: 1.05rem;   /* un peu plus grand que RepeR : tablette posée sur la table */
+
+  /* ----- Couleurs de base ----- */
+  --fond: #FFFFFF;
+  --encre: #111111;
+  --encre-douce: #6E6E6E;
+  --trait: #D4D4D4;
+
+  /* ----- Couleurs propres au jeu (exceptions à la charte noir et blanc) ----- */
+  --bonne-reponse: #2E9E44;    /* V */
+  --mauvaise-reponse: #D7263D; /* X */
+
+  /* ----- Boutons et étiquettes : pastille noire, texte blanc ----- */
+  --bouton-fond: var(--encre);
+  --bouton-texte: var(--fond);
+  --arrondi-pilule: 999px;
+
+  /* ----- Traits ----- */
+  --trait-separation: 4pt;   /* grand trait noir sous l'en-tête */
+}

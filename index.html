@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TubuT</title>
+  <link rel="stylesheet" href="css/charte.css?v=2">
+  <link rel="stylesheet" href="css/style.css?v=2">
+</head>
+<body>
+  <header>
+    <h1>TubuT · test de faisabilité</h1>
+  </header>
+
+  <main>
+    <!-- 1. Connexion à Spotify -->
+    <section class="bloc">
+      <h2 class="etiquette">connexion</h2>
+      <p id="etatConnexion" class="info"></p>
+      <div class="ligne">
+        <button id="seConnecter" class="bouton">se connecter à Spotify</button>
+        <button id="seDeconnecter" class="bouton" hidden>se déconnecter</button>
+      </div>
+    </section>
+
+    <!-- 2. Appareil où la musique sera jouée -->
+    <section class="bloc">
+      <h2 class="etiquette">appareil</h2>
+      <p class="info">Ouvrir Spotify sur la tablette (ou l'enceinte), puis actualiser.</p>
+      <div class="ligne">
+        <select id="listeAppareils"></select>
+        <button id="actualiserAppareils" class="bouton">actualiser</button>
+      </div>
+    </section>
+
+    <!-- 3. Un morceau : lancer à une position, pause, reprendre -->
+    <section class="bloc">
+      <h2 class="etiquette">morceau</h2>
+      <div class="ligne">
+        <input type="text" id="lienMorceau" placeholder="lien de partage d'un morceau Spotify">
+      </div>
+      <div class="ligne">
+        <label>départ à <input type="number" id="departSecondes" value="60" min="0" style="width:5em"> s</label>
+        <button id="lancerMorceau" class="bouton">lancer</button>
+      </div>
+    </section>
+
+    <!-- 4. Une liste de lecture : lire son contenu, tirer un morceau au hasard -->
+    <section class="bloc">
+      <h2 class="etiquette">liste de lecture</h2>
+      <div class="ligne">
+        <input type="text" id="lienListe" placeholder="lien de partage d'une liste de lecture">
+        <button id="lireListe" class="bouton">lire la liste</button>
+      </div>
+      <p id="etatListe" class="info"></p>
+      <div class="ligne">
+        <button id="tirerAuHasard" class="bouton" disabled>tirer au hasard</button>
+        <button id="reveler" class="bouton">révéler le morceau</button>
+      </div>
+      <p id="reponse"></p>
+    </section>
+
+    <!-- Commandes communes -->
+    <section class="bloc">
+      <h2 class="etiquette">lecture</h2>
+      <div class="ligne">
+        <button id="pause" class="bouton">pause</button>
+        <button id="reprendre" class="bouton">reprendre</button>
+      </div>
+    </section>
+
+    <!-- Journal : chaque appel à Spotify et sa réponse, pour comprendre une panne -->
+    <section class="bloc">
+      <h2 class="etiquette">journal</h2>
+      <div id="journal"></div>
+    </section>
+  </main>
+
+  <script type="module" src="js/app.js?v=2"></script>
+</body>
+</html>
