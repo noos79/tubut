@@ -4,15 +4,16 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>TubuT</title>
-  <link rel="stylesheet" href="css/charte.css?v=4">
-  <link rel="stylesheet" href="css/style.css?v=4">
+  <link rel="stylesheet" href="css/charte.css?v=5">
+  <link rel="stylesheet" href="css/style.css?v=5">
 </head>
 <body>
   <header>
-    <h1>TubuT · test de faisabilité</h1>
+    <h1 id="titrePage">TubuT · préparation</h1>
   </header>
 
-  <main>
+  <!-- ===== Page 1 : préparation (connexion, appareil, listes) ===== -->
+  <main id="ecranPreparation" class="ecran">
     <!-- 1. Connexion à Spotify -->
     <section class="bloc">
       <h2 class="etiquette">connexion</h2>
@@ -33,9 +34,23 @@
       </div>
     </section>
 
-    <!-- 3. Un morceau : lancer à une position, pause, reprendre -->
+    <!-- 3. Rassembler plusieurs listes, puis tirer sans remise -->
     <section class="bloc">
-      <h2 class="etiquette">morceau</h2>
+      <h2 class="etiquette">listes</h2>
+      <p class="info">Un lien de liste de lecture par ligne.</p>
+      <textarea id="liensListes" rows="4"></textarea>
+      <div class="ligne">
+        <button id="preparerTirage" class="bouton">préparer le tirage</button>
+      </div>
+      <div id="etatListes" class="info"></div>
+      <div class="ligne">
+        <button id="allerAuJeu" class="bouton" disabled>jouer</button>
+      </div>
+    </section>
+
+    <!-- Essai : un morceau précis, lancé à une position -->
+    <section class="bloc">
+      <h2 class="etiquette">essai d'un morceau</h2>
       <div class="ligne">
         <input type="text" id="lienMorceau" placeholder="lien de partage d'un morceau Spotify">
       </div>
@@ -45,15 +60,21 @@
       </div>
     </section>
 
-    <!-- 4. Étape 2 : rassembler plusieurs listes, puis tirer sans remise -->
+    <!-- Journal : chaque appel à Spotify et sa réponse, pour comprendre une panne -->
     <section class="bloc">
-      <h2 class="etiquette">tirage</h2>
-      <p class="info">Un lien de liste de lecture par ligne.</p>
-      <textarea id="liensListes" rows="4"></textarea>
-      <div class="ligne">
-        <button id="preparerTirage" class="bouton">préparer le tirage</button>
-      </div>
-      <div id="etatListes" class="info"></div>
+      <h2 class="etiquette">journal</h2>
+      <div id="journal"></div>
+    </section>
+  </main>
+
+  <!-- ===== Page 2 : jeu (boutons de lecture) ===== -->
+  <main id="ecranJeu" class="ecran" hidden>
+    <div class="ligne">
+      <button id="retourPreparation" class="bouton">préparation</button>
+    </div>
+
+    <section class="bloc">
+      <h2 class="etiquette">morceau</h2>
       <div class="ligne">
         <button id="morceauSuivant" class="bouton" disabled>morceau suivant</button>
         <button id="reveler" class="bouton" disabled>révéler</button>
@@ -68,7 +89,6 @@
       </div>
     </section>
 
-    <!-- Commandes communes -->
     <section class="bloc">
       <h2 class="etiquette">lecture</h2>
       <div class="ligne">
@@ -76,14 +96,8 @@
         <button id="reprendre" class="bouton">reprendre</button>
       </div>
     </section>
-
-    <!-- Journal : chaque appel à Spotify et sa réponse, pour comprendre une panne -->
-    <section class="bloc">
-      <h2 class="etiquette">journal</h2>
-      <div id="journal"></div>
-    </section>
   </main>
 
-  <script type="module" src="js/app.js?v=4"></script>
+  <script type="module" src="js/app.js?v=5"></script>
 </body>
 </html>

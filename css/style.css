@@ -42,8 +42,8 @@ main {
 
 .bloc { margin-bottom: 28px; }
 
-/* Titre de section : trait fin sur toute la largeur, segment épais jaune au départ,
-   deux tirets cyan à droite. Trois dégradés « pleins » servent ici à dessiner des traits. */
+/* Titre de section : trait fin jaune sur toute la largeur, segment épais jaune au départ.
+   Deux dégradés « pleins » servent ici à dessiner ces traits. */
 .etiquette {
   display: block;
   margin: 0 0 10px;
@@ -55,15 +55,14 @@ main {
   text-transform: lowercase;
   background:
     linear-gradient(var(--accent-2), var(--accent-2)) left top / var(--longueur-segment) var(--trait-epais) no-repeat,
-    linear-gradient(var(--encre-douce), var(--encre-douce)) left calc(var(--trait-epais) - var(--trait-fin)) / 100% var(--trait-fin) no-repeat,
-    linear-gradient(var(--accent), var(--accent)) right 40px bottom 0 / 48px 2px no-repeat,
-    linear-gradient(var(--accent), var(--accent)) right 0 bottom 0 / 24px 2px no-repeat;
-  padding-bottom: 8px;
+    linear-gradient(var(--accent-2), var(--accent-2)) left calc(var(--trait-epais) - var(--trait-fin)) / 100% var(--trait-fin) no-repeat;
 }
 
+/* Ligne de commandes : alignée à droite */
 .ligne {
   display: flex;
   flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 8px;
   align-items: center;
   margin: 8px 0;
@@ -75,7 +74,8 @@ main {
   color: var(--bouton-texte);
   border: none;
   border-radius: var(--arrondi);
-  padding: 10px 18px;
+  height: var(--hauteur-commande);
+  padding: 0 18px;
   font-family: var(--police-titre);
   font-size: var(--taille-texte);
   font-weight: var(--graisse-bouton);
@@ -98,7 +98,8 @@ input[type="number"] {
   border: none;
   border-bottom: var(--trait-fin) solid var(--encre-douce);
   border-radius: var(--arrondi);
-  padding: 6px 2px;
+  height: var(--hauteur-commande);
+  padding: 0 2px;
 }
 
 input[type="text"] { flex: 1; min-width: 200px; }
@@ -107,7 +108,8 @@ input::placeholder { color: var(--encre-douce); }
 
 select {
   font: inherit;
-  padding: 4px;
+  height: var(--hauteur-commande);
+  padding: 0 8px;
   color: var(--encre);
   background: var(--fond);
   border: var(--trait-fin) solid var(--encre-douce);

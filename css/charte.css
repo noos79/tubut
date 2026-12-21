@@ -80,4 +80,7 @@
   --longueur-segment: 72px;  /* longueur de ce segment */
   --coin-coupe: 18px;        /* coin coupé du bandeau de titre */
   --coin-coupe-bouton: 10px; /* coin coupé des boutons (en bas à droite) */
+
+  /* ----- Commandes : boutons, listes déroulantes et champs ont la même hauteur ----- */
+  --hauteur-commande: 2.75rem;
 }

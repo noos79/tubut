@@ -4,10 +4,22 @@
 // Étape 2 : rassembler plusieurs listes, retirer les doublons, tirer sans remise.
 // =====================================================================
 
-import * as spotify from "./spotify.js?v=4";
-import * as tirage from "./tirage.js?v=4";
+import * as spotify from "./spotify.js?v=5";
+import * as tirage from "./tirage.js?v=5";
 
 const $ = (id) => document.getElementById(id);
+
+// ===== Pages : préparation et jeu (une seule visible à la fois) =====
+
+function montrerPage(page) {
+  $("ecranPreparation").hidden = page !== "preparation";
+  $("ecranJeu").hidden = page !== "jeu";
+  $("titrePage").textContent = page === "jeu" ? "TubuT · jeu" : "TubuT · préparation";
+  window.scrollTo(0, 0);
+}
+
+$("allerAuJeu").addEventListener("click", () => montrerPage("jeu"));
+$("retourPreparation").addEventListener("click", () => montrerPage("preparation"));
 
 // ===== Journal =====
 
@@ -127,6 +139,7 @@ $("preparerTirage").addEventListener("click", () => essayer(async () => {
   numero = 0;
   $("morceauSuivant").disabled = true;
   $("reveler").disabled = true;
+  $("allerAuJeu").disabled = true;
   $("reponse").hidden = true;
   $("compteur").textContent = "";
   $("etatListes").textContent = "lecture des listes…";
@@ -152,6 +165,7 @@ $("preparerTirage").addEventListener("click", () => essayer(async () => {
   if (morceaux.length === 0) return;
   tirageEnCours = tirage.creerTirage(morceaux);
   $("morceauSuivant").disabled = false;
+  $("allerAuJeu").disabled = false;
 }));
 
 $("morceauSuivant").addEventListener("click", () => essayer(async () => {

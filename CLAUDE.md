@@ -45,7 +45,7 @@ choix pendant la partie, aucune réponse visible avant le moment prévu (l'organ
 - **Contournement du cache** : `index.html` charge `css/charte.css?v=N`, `css/style.css?v=N` et
   `js/app.js?v=N`, et `app.js` importe `./spotify.js?v=N` et `./tirage.js?v=N` (sinon le navigateur
   peut garder l'ancienne copie d'un module). Augmenter `N` partout à chaque modification du CSS ou du
-  JS (un seul numéro commun). Version actuelle : **4**.
+  JS (un seul numéro commun). Version actuelle : **5**.
 - Appareils cibles : **tablette Android (Chrome)** pour le jeu ; PC Windows pour les essais.
 
 ## Spotify (vérifié dans la documentation officielle le 20/12/2026)
@@ -88,9 +88,10 @@ en gros inversées, à adapter) n'aura qu'à changer leurs valeurs.
   (400, 700 ; titres, étiquettes, boutons) et **Share Tech Mono** (texte). OCR A Extended, souhaitée
   pour le texte, appartient à Monotype : impossible à diffuser dans un dépôt public.
 - Bandeau de titre jaune, texte noir en capitales précédé de « >> », coin inférieur droit coupé.
-- Titres de section : texte jaune sur un trait fin, segment épais jaune au départ, tirets cyan à droite.
+- Titres de section : texte jaune sous un trait fin jaune, segment épais jaune au départ.
 - Boutons : **rectangles** (pas d'arrondi) cyan, **coin inférieur droit coupé** (à l'essai, 21/12/2026),
-  texte noir, minuscules ; jaune au toucher.
+  texte noir, minuscules ; jaune au toucher. **Alignés à droite** (`.ligne`).
+- Boutons, listes déroulantes et champs : **même hauteur** (`--hauteur-commande`).
 - Champs : texte clair, trait gris dessous ou autour, cyan pendant la saisie.
 - **Jamais de texte blanc sur une couleur vive** : texte noir (`--encre-sur-accent`).
 - Couleurs propres au jeu : **vert vif pour V** (`--bonne-reponse`), **rouge vif pour X**
@@ -110,6 +111,10 @@ Fait :
    « - Remastered… », « (Live) », « […] »), puis paquet **mélangé une fois** et distribué dans l'ordre
    (sans remise sur toute la partie). Le morceau tiré est retenu par l'appli (« révéler » ne le
    redemande pas à Spotify). Position de départ : entre 15 s et 1 min avant la fin.
+   **(21/12/2026)** Deux pages (`ecranPreparation`, `ecranJeu` : un seul `<main class="ecran">` visible,
+   via `hidden`, `montrerPage`) : préparation (connexion, appareil, listes, essai d'un morceau, journal),
+   puis « jouer » (actif une fois le tirage préparé) → jeu (morceau suivant, révéler, pause, reprise ;
+   « préparation » pour revenir).
 
 À faire, dans l'ordre du cahier des charges (§11) :
 3. Mode papier : série avec minuteur, correction, grille des points et totaux.
