@@ -45,7 +45,7 @@ choix pendant la partie, aucune réponse visible avant le moment prévu (l'organ
 - **Contournement du cache** : `index.html` charge `css/charte.css?v=N`, `css/style.css?v=N` et
   `js/app.js?v=N`, et `app.js` importe `./spotify.js?v=N` et `./tirage.js?v=N` (sinon le navigateur
   peut garder l'ancienne copie d'un module). Augmenter `N` partout à chaque modification du CSS ou du
-  JS (un seul numéro commun). Version actuelle : **5**.
+  JS (un seul numéro commun). Version actuelle : **6**.
 - Appareils cibles : **tablette Android (Chrome)** pour le jeu ; PC Windows pour les essais.
 
 ## Spotify (vérifié dans la documentation officielle le 20/12/2026)
@@ -114,7 +114,9 @@ Fait :
    **(21/12/2026)** Deux pages (`ecranPreparation`, `ecranJeu` : un seul `<main class="ecran">` visible,
    via `hidden`, `montrerPage`) : préparation (connexion, appareil, listes, essai d'un morceau, journal),
    puis « jouer » (actif une fois le tirage préparé) → jeu (morceau suivant, révéler, pause, reprise ;
-   « préparation » pour revenir).
+   « préparation » pour revenir). « Morceau suivant » cache la réponse précédente (`masquerReponse`) :
+   carré « ? » en Goldman à la place de la pochette, trait d'environ 15 caractères à la place du titre
+   et des artistes, jusqu'à « révéler ».
 
 À faire, dans l'ordre du cahier des charges (§11) :
 3. Mode papier : série avec minuteur, correction, grille des points et totaux.

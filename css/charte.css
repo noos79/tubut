@@ -79,6 +79,7 @@
   --trait-epais: 4px;        /* segment épais au départ du trait fin */
   --longueur-segment: 72px;  /* longueur de ce segment */
   --coin-coupe: 18px;        /* coin coupé du bandeau de titre */
+  --trait-masque: 3px;       /* trait qui cache le titre et les artistes */
   --coin-coupe-bouton: 10px; /* coin coupé des boutons (en bas à droite) */
 
   /* ----- Commandes : boutons, listes déroulantes et champs ont la même hauteur ----- */

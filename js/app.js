@@ -4,8 +4,8 @@
 // Étape 2 : rassembler plusieurs listes, retirer les doublons, tirer sans remise.
 // =====================================================================
 
-import * as spotify from "./spotify.js?v=5";
-import * as tirage from "./tirage.js?v=5";
+import * as spotify from "./spotify.js?v=6";
+import * as tirage from "./tirage.js?v=6";
 
 const $ = (id) => document.getElementById(id);
 
@@ -175,7 +175,8 @@ $("morceauSuivant").addEventListener("click", () => essayer(async () => {
     $("morceauSuivant").disabled = true;
     return;
   }
-  $("reponse").hidden = true;
+  masquerReponse();
+  $("reveler").disabled = true;   // tant que le nouveau morceau n'est pas lancé
   await spotify.lancerMorceau(morceau.uri, tirage.positionAuHasard(morceau.dureeMs), appareilChoisi());
   morceauJoue = morceau;
   numero++;
@@ -184,8 +185,23 @@ $("morceauSuivant").addEventListener("click", () => essayer(async () => {
     `Morceau n° ${numero} · encore ${tirage.restants(tirageEnCours)} dans le paquet`;
 }));
 
+// Cache la réponse précédente : carré « ? » à la place de la pochette,
+// un trait à la place du titre et des artistes (classe « masque »)
+function masquerReponse() {
+  $("pochette").hidden = true;
+  $("pochetteMystere").hidden = false;
+  $("titreReponse").textContent = "";
+  $("artistesReponse").textContent = "";
+  $("titreReponse").classList.add("masque");
+  $("artistesReponse").classList.add("masque");
+  $("reponse").hidden = false;
+}
+
 // Montre le morceau tiré (connu de l'appli, sans attendre Spotify)
 $("reveler").addEventListener("click", () => {
+  $("pochetteMystere").hidden = true;
+  $("titreReponse").classList.remove("masque");
+  $("artistesReponse").classList.remove("masque");
   $("titreReponse").textContent = morceauJoue.titre;
   $("artistesReponse").textContent = morceauJoue.artistes;
   $("pochette").src = morceauJoue.pochette || "";

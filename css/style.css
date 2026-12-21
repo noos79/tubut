@@ -2,6 +2,9 @@
 
 * { box-sizing: border-box; }
 
+/* L'attribut hidden cache toujours, même un élément mis en forme avec display */
+[hidden] { display: none !important; }
+
 body {
   margin: 0;
   font-family: var(--police-texte);
@@ -141,6 +144,31 @@ input:focus, select:focus, textarea:focus {
 }
 
 .reponse img { width: 96px; height: 96px; object-fit: cover; }
+
+/* Réponse cachée : carré « ? » à la place de la pochette */
+.pochetteMystere {
+  flex: none;
+  width: 96px;
+  height: 96px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: var(--trait-fin) solid var(--accent-2);
+  color: var(--accent-2);
+  font-family: var(--police-titre);
+  font-weight: var(--graisse-titre);
+  font-size: 3rem;
+}
+
+/* Réponse cachée : un trait d'environ 15 caractères à la place du texte,
+   dans la couleur du texte qu'il remplace (currentColor) */
+.masque::before {
+  content: "";
+  display: inline-block;
+  width: 15ch;
+  border-bottom: var(--trait-masque) solid currentColor;
+  vertical-align: middle;
+}
 
 .titreReponse {
   font-family: var(--police-titre);
