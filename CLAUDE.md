@@ -45,7 +45,7 @@ choix pendant la partie, aucune réponse visible avant le moment prévu (l'organ
 - **Contournement du cache** : `index.html` charge `css/charte.css?v=N`, `css/style.css?v=N` et
   `js/app.js?v=N`, et `app.js` importe `./spotify.js?v=N` et `./tirage.js?v=N` (sinon le navigateur
   peut garder l'ancienne copie d'un module). Augmenter `N` partout à chaque modification du CSS ou du
-  JS (un seul numéro commun). Version actuelle : **6**.
+  JS (un seul numéro commun). Version actuelle : **9**.
 - Appareils cibles : **tablette Android (Chrome)** pour le jeu ; PC Windows pour les essais.
 
 ## Spotify (vérifié dans la documentation officielle le 20/12/2026)
@@ -96,7 +96,8 @@ en gros inversées, à adapter) n'aura qu'à changer leurs valeurs.
 - **Jamais de texte blanc sur une couleur vive** : texte noir (`--encre-sur-accent`).
 - Couleurs propres au jeu : **vert vif pour V** (`--bonne-reponse`), **rouge vif pour X**
   (`--mauvaise-reponse`) ; **joueurs et buzzers** : palette « années 70 » (`--joueur-1` à `--joueur-6` :
-  orange brûlé, moutarde, avocat, denim, prune, saumon), texte noir dessus.
+  orange brûlé, avocat, denim, prune, saumon, puis **moutarde en dernier**, trop proche du jaune de la
+  charte), texte noir dessus.
 
 ## État d'avancement
 
@@ -118,12 +119,35 @@ Fait :
    carré « ? » en Goldman à la place de la pochette, trait d'environ 15 caractères à la place du titre
    et des artistes, jusqu'à « révéler ».
 
+3. **(21/12/2026, à tester)** **Mode papier** (cahier des charges §4) :
+   - Préparation : bloc « joueurs » **provisoire** (un nom par ligne, 2 à 6, couleurs `--joueur-1`… dans
+     l'ordre ; vrai écran Joueurs à l'étape 4) et bloc « partie » (séries × morceaux, durée d'écoute,
+     temps d'écriture ; par défaut 2 × 10, 30 s, 5 s). Mémorisés dans `localStorage` (`tubut.joueurs`,
+     `tubut.parametres`). « jouer » vérifie qu'il y a assez de morceaux ; chaque partie remélange le
+     paquet. Une partie en cours : « revenir à la partie », ou « jouer » la recommence après confirmation.
+   - Écoute (`vueEcoute`) : n° du morceau en grand, carré « ? », minuteur (cyan ; magenta pendant
+     l'écriture). Fin du minuteur → pause, temps d'écriture, morceau suivant automatique. « pause » arrête
+     minuteur et musique. **« réécouter » relance l'extrait depuis sa position de départ, le minuteur
+     continue** (décision du 21/12/2026) ; grisé pendant l'écriture. Échec du lancement : tout reste en
+     pause, « reprendre » réessaie. « préparation » met la série en pause.
+   - Correction (`vueCorrection`) : réponses une par une (précédente / suivante, réécouter, pause),
+     **grille joueurs × morceaux, barème 0 / 1 / 2** (décision du 21/12/2026 : 1 = artiste ou titre,
+     2 = les deux ; un appui fait tourner 0 → 1 → 2 → 0), totaux de la série et de la partie, scores
+     (rang, détail par série, total ; ex aequo = même rang). Points modifiables jusqu'à « série
+     suivante » (confirmation). Dernière série : « terminer la partie » → classement final (`vueFin`).
+   - **Écran maintenu allumé** (Wake Lock) pendant toute la partie, redemandé au retour au premier plan.
+   - **Entraînement** (`vueEntrainement`, bouton à côté de « jouer », 21/12/2026) : comme l'ancienne page
+     de test, sans joueurs, minuteur ni points. « morceau suivant » cache la réponse (carré « ? », trait
+     d'environ 15 caractères à la place du titre et des artistes, `masque`) jusqu'à « révéler » ; pause,
+     reprendre. Une partie inachevée est abandonnée (après confirmation) : les deux se disputeraient la
+     lecture Spotify.
+   - Limite : la partie n'est **pas encore sauvegardée** (étape 6) : recharger la page la perd.
+
 À faire, dans l'ordre du cahier des charges (§11) :
-3. Mode papier : série avec minuteur, correction, grille des points et totaux.
 4. Thèmes et joueurs, choix du mode en début de partie.
 5. Mode buzzer : verrouillage, division V / X, exclusion après un X.
 6. Fin de partie, sauvegarde de la partie en cours.
-7. Finitions : charte, écran maintenu allumé, annulation de la dernière action.
+7. Finitions : annulation de la dernière action (charte et écran allumé : faits).
 
 **Bandeau du titre joué (20/12/2026)** : Android affiche en haut de l'écran un bandeau avec le titre du
 morceau joué par Spotify (on voit la réponse). **Constaté sur le téléphone, pas sur la tablette** (21/12/2026) :

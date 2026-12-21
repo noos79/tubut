@@ -173,7 +173,7 @@ Exceptions, propres à ce jeu :
 ## 9. Points ouverts (à trancher)
 
 1. ~~Qui juge la réponse ?~~ **Tranché** : en cas de doute, on joue en mode papier (§4). Le mode buzzer est réservé aux listes de morceaux très connus, où la table peut valider elle-même.
-2. **Que faut-il trouver ?** Le titre, l'artiste, ou les deux ? Faut-il un barème à 2 niveaux (1 point pour l'artiste, 2 pour le titre et l'artiste) ? En mode papier, la grille de correction passerait de « 0 / 1 » à « 0 / 1 / 2 ». En mode buzzer, le V se diviserait en « V1 » et « V2 ».
+2. **Mode papier tranché (21/12/2026)** : barème 0 / 1 / 2 (1 = artiste ou titre, 2 = les deux). Reste à trancher pour le mode buzzer. **Que faut-il trouver ?** Le titre, l'artiste, ou les deux ? Faut-il un barème à 2 niveaux (1 point pour l'artiste, 2 pour le titre et l'artiste) ? En mode papier, la grille de correction passerait de « 0 / 1 » à « 0 / 1 / 2 ». En mode buzzer, le V se diviserait en « V1 » et « V2 ».
 3. **Afficher le thème** de la manche pendant l'écoute, ou non ?
 4. **Son de buzzer** : oui ou non. Attention : il ne doit pas se mélanger avec la musique Spotify.
 5. **Pénalité en cas de X** : actuellement aucune, en dehors de l'exclusion pour la manche.

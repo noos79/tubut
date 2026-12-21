@@ -107,6 +107,9 @@ input[type="number"] {
 
 input[type="text"] { flex: 1; min-width: 200px; }
 
+/* Petits nombres (réglages de la partie) */
+input.nombre { width: 4.5em; text-align: center; }
+
 input::placeholder { color: var(--encre-douce); }
 
 select {
@@ -160,7 +163,7 @@ input:focus, select:focus, textarea:focus {
   font-size: 3rem;
 }
 
-/* Réponse cachée : un trait d'environ 15 caractères à la place du texte,
+/* Réponse cachée (entraînement) : un trait d'environ 15 caractères à la place du texte,
    dans la couleur du texte qu'il remplace (currentColor) */
 .masque::before {
   content: "";
@@ -169,6 +172,7 @@ input:focus, select:focus, textarea:focus {
   border-bottom: var(--trait-masque) solid currentColor;
   vertical-align: middle;
 }
+
 
 .titreReponse {
   font-family: var(--police-titre);
@@ -187,3 +191,97 @@ input:focus, select:focus, textarea:focus {
   border-top: var(--trait-fin) solid var(--trait);
   padding-top: 8px;
 }
+
+/* ===== Mode papier : écoute ===== */
+
+.ecoute {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+}
+
+/* Petit titre au-dessus d'une valeur (« morceau ») */
+.libelle {
+  font-family: var(--police-titre);
+  color: var(--encre-douce);
+  text-transform: lowercase;
+}
+
+/* N° du morceau, en grand : chacun sait sur quelle ligne de sa feuille écrire */
+.grandNumero {
+  font-family: var(--police-titre);
+  font-weight: var(--graisse-titre);
+  font-size: 4.5rem;
+  line-height: 1;
+  color: var(--accent-2);
+}
+
+/* Minuteur : cyan pendant l'écoute, magenta pendant le temps d'écriture */
+.minuteur {
+  margin-top: 18px;
+  font-family: var(--police-titre);
+  font-weight: var(--graisse-titre);
+  font-size: 6rem;
+  line-height: 1;
+  text-align: center;
+  color: var(--accent);
+}
+
+.minuteur.ecriture { color: var(--accent-rare); }
+
+/* ===== Mode papier : grille des points et scores ===== */
+
+/* Tableau plus large que l'écran : il défile de côté, pas la page */
+.defilement { overflow-x: auto; }
+
+.grille { border-collapse: collapse; }
+
+.grille th,
+.grille td {
+  padding: 3px;
+  text-align: center;
+  border-bottom: var(--trait-fin) solid var(--trait);
+  font-weight: var(--graisse-texte);
+}
+
+.grille th { color: var(--encre-douce); }
+
+.grille .total {
+  font-family: var(--police-titre);
+  color: var(--accent-2);
+  padding: 3px 8px;
+}
+
+/* Pastille du joueur : sa couleur (posée par app.js), texte noir.
+   Elle remplit sa case : toutes ont la largeur du nom le plus long (colonne du tableau). */
+.joueur {
+  display: block;
+  text-align: left;
+  padding: 4px 10px;
+  color: var(--encre-sur-accent);
+  font-family: var(--police-titre);
+  white-space: nowrap;
+}
+
+/* Case de la grille : un appui fait tourner 0 → 1 → 2 → 0 */
+.case,
+.numeroColonne {
+  width: 2.75rem;
+  height: var(--hauteur-commande);
+  font: inherit;
+  font-family: var(--police-titre);
+  border: var(--trait-fin) solid var(--trait);
+  border-radius: var(--arrondi);
+  background: transparent;
+  cursor: pointer;
+}
+
+.numeroColonne { border: none; color: var(--encre-douce); }
+
+.case.points0 { color: var(--encre-douce); }
+.case.points1 { color: var(--encre); border-color: var(--encre); }
+.case.points2 { color: var(--encre-sur-accent); background: var(--accent-2); border-color: var(--accent-2); }
+
+/* Colonne de la réponse affichée */
+.grille .actuelle { background: var(--trait); }
+.grille th.actuelle .numeroColonne { color: var(--accent-2); }

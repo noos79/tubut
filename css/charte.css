@@ -62,11 +62,11 @@
 
   /* Joueurs et buzzers : palette « années 70 », texte noir dessus */
   --joueur-1: #E8662A;   /* orange brûlé */
-  --joueur-2: #D4A017;   /* moutarde */
-  --joueur-3: #7FA02E;   /* vert avocat */
-  --joueur-4: #4A78B5;   /* bleu denim */
-  --joueur-5: #9A62B5;   /* prune */
-  --joueur-6: #E89A8E;   /* saumon */
+  --joueur-2: #7FA02E;   /* vert avocat */
+  --joueur-3: #4A78B5;   /* bleu denim */
+  --joueur-4: #9A62B5;   /* prune */
+  --joueur-5: #E89A8E;   /* saumon */
+  --joueur-6: #D4A017;   /* moutarde : en dernier, trop proche du jaune de la charte */
 
   /* ----- Boutons : rectangles cyan à coin coupé, texte noir ; jaune au toucher ----- */
   --bouton-fond: var(--accent);
@@ -79,7 +79,7 @@
   --trait-epais: 4px;        /* segment épais au départ du trait fin */
   --longueur-segment: 72px;  /* longueur de ce segment */
   --coin-coupe: 18px;        /* coin coupé du bandeau de titre */
-  --trait-masque: 3px;       /* trait qui cache le titre et les artistes */
+  --trait-masque: 3px;       /* trait qui cache le titre et les artistes (entraînement) */
   --coin-coupe-bouton: 10px; /* coin coupé des boutons (en bas à droite) */
 
   /* ----- Commandes : boutons, listes déroulantes et champs ont la même hauteur ----- */

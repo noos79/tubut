@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>TubuT</title>
-  <link rel="stylesheet" href="css/charte.css?v=6">
-  <link rel="stylesheet" href="css/style.css?v=6">
+  <link rel="stylesheet" href="css/charte.css?v=9">
+  <link rel="stylesheet" href="css/style.css?v=9">
 </head>
 <body>
   <header>
@@ -43,7 +43,29 @@
         <button id="preparerTirage" class="bouton">préparer le tirage</button>
       </div>
       <div id="etatListes" class="info"></div>
+    </section>
+
+    <!-- 4. Joueurs (provisoire : un nom par ligne ; vrai écran Joueurs à l'étape 4) -->
+    <section class="bloc">
+      <h2 class="etiquette">joueurs</h2>
+      <p class="info">Un nom par ligne, de 2 à 6 joueurs, dans l'ordre autour de la table.</p>
+      <textarea id="nomsJoueurs" rows="4"></textarea>
+    </section>
+
+    <!-- 5. Partie en mode papier -->
+    <section class="bloc">
+      <h2 class="etiquette">partie</h2>
       <div class="ligne">
+        <label><input type="number" id="nombreSeries" min="1" max="20" class="nombre"> séries de</label>
+        <label><input type="number" id="morceauxParSerie" min="1" max="50" class="nombre"> morceaux</label>
+      </div>
+      <div class="ligne">
+        <label>écoute <input type="number" id="dureeEcoute" min="5" max="120" class="nombre"> s</label>
+        <label>écriture <input type="number" id="dureeEcriture" min="0" max="60" class="nombre"> s</label>
+      </div>
+      <div class="ligne">
+        <button id="revenirPartie" class="bouton" hidden>revenir à la partie</button>
+        <button id="allerEntrainement" class="bouton" disabled>entraînement</button>
         <button id="allerAuJeu" class="bouton" disabled>jouer</button>
       </div>
     </section>
@@ -67,38 +89,97 @@
     </section>
   </main>
 
-  <!-- ===== Page 2 : jeu (boutons de lecture) ===== -->
+  <!-- ===== Page 2 : jeu, mode papier (écoute, correction, classement) ===== -->
   <main id="ecranJeu" class="ecran" hidden>
     <div class="ligne">
       <button id="retourPreparation" class="bouton">préparation</button>
     </div>
 
-    <section class="bloc">
-      <h2 class="etiquette">morceau</h2>
+    <!-- Écoute d'une série : n° du morceau et minuteur, aucune réponse affichée -->
+    <section id="vueEcoute" class="bloc" hidden>
+      <h2 id="titreEcoute" class="etiquette">série</h2>
+      <div class="ecoute">
+        <div class="pochetteMystere">?</div>
+        <div>
+          <div class="libelle">morceau</div>
+          <div id="numeroMorceau" class="grandNumero"></div>
+        </div>
+      </div>
+      <div id="minuteur" class="minuteur"></div>
+      <p id="etatEcoute" class="info"></p>
       <div class="ligne">
-        <button id="morceauSuivant" class="bouton" disabled>morceau suivant</button>
+        <button id="reecouter" class="bouton">réécouter</button>
+        <button id="pauseEcoute" class="bouton">pause</button>
+      </div>
+    </section>
+
+    <!-- Correction : réponses une par une, grille joueurs × morceaux, scores -->
+    <section id="vueCorrection" hidden>
+      <section class="bloc">
+        <h2 id="titreCorrection" class="etiquette">correction</h2>
+        <div id="numeroCorrection" class="libelle"></div>
+        <div class="reponse">
+          <img id="pochette" alt="">
+          <div>
+            <div id="titreReponse" class="titreReponse"></div>
+            <div id="artistesReponse"></div>
+          </div>
+        </div>
+        <div class="ligne">
+          <button id="reponsePrecedente" class="bouton">précédente</button>
+          <button id="reponseSuivante" class="bouton">suivante</button>
+        </div>
+        <div class="ligne">
+          <button id="ecouterExtrait" class="bouton">réécouter</button>
+          <button id="pauseExtrait" class="bouton">pause</button>
+        </div>
+      </section>
+
+      <section class="bloc">
+        <h2 class="etiquette">points</h2>
+        <p class="info">Toucher une case : 0 → 1 → 2 → 0 (1 = artiste ou titre, 2 = les deux).
+          Toucher un n° de colonne affiche sa réponse.</p>
+        <div class="defilement"><table id="grille" class="grille"></table></div>
+      </section>
+
+      <section class="bloc">
+        <h2 class="etiquette">scores</h2>
+        <div class="defilement"><table id="scores" class="grille"></table></div>
+        <div class="ligne">
+          <button id="serieSuivante" class="bouton">série suivante</button>
+        </div>
+      </section>
+    </section>
+
+    <!-- Entraînement : morceau suivant, réponse cachée jusqu'à « révéler » ; ni joueurs ni minuteur -->
+    <section id="vueEntrainement" class="bloc" hidden>
+      <h2 class="etiquette">entraînement</h2>
+      <div class="ligne">
+        <button id="morceauSuivant" class="bouton">morceau suivant</button>
         <button id="reveler" class="bouton" disabled>révéler</button>
       </div>
       <p id="compteur" class="info"></p>
-      <div id="reponse" class="reponse" hidden>
-        <img id="pochette" alt="">
-        <div id="pochetteMystere" class="pochetteMystere" hidden>?</div>
+      <div id="reponseEntrainement" class="reponse" hidden>
+        <img id="pochetteEntrainement" alt="">
+        <div id="mystereEntrainement" class="pochetteMystere" hidden>?</div>
         <div>
-          <div id="titreReponse" class="titreReponse"></div>
-          <div id="artistesReponse"></div>
+          <div id="titreEntrainement" class="titreReponse"></div>
+          <div id="artistesEntrainement"></div>
         </div>
+      </div>
+      <div class="ligne">
+        <button id="pauseEntrainement" class="bouton">pause</button>
+        <button id="reprendreEntrainement" class="bouton">reprendre</button>
       </div>
     </section>
 
-    <section class="bloc">
-      <h2 class="etiquette">lecture</h2>
-      <div class="ligne">
-        <button id="pause" class="bouton">pause</button>
-        <button id="reprendre" class="bouton">reprendre</button>
-      </div>
+    <!-- Fin de partie : classement final -->
+    <section id="vueFin" class="bloc" hidden>
+      <h2 class="etiquette">classement final</h2>
+      <div class="defilement"><table id="scoresFinaux" class="grille"></table></div>
     </section>
   </main>
 
-  <script type="module" src="js/app.js?v=6"></script>
+  <script type="module" src="js/app.js?v=9"></script>
 </body>
 </html>
