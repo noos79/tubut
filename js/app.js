@@ -1,17 +1,13 @@
 // =====================================================================
-// TubuT : page de test de faisabilité (étape 1 du cahier des charges).
-// Vérifie qu'on peut se connecter à Spotify, choisir l'appareil de lecture,
-// lancer un morceau à une position donnée, mettre en pause et reprendre,
-// et lire le contenu d'une liste de lecture.
+// TubuT : page de test (étapes 1 et 2 du cahier des charges).
+// Étape 1 : connexion à Spotify, appareil, lancer un morceau, pause, reprise.
+// Étape 2 : rassembler plusieurs listes, retirer les doublons, tirer sans remise.
 // =====================================================================
 
-import * as spotify from "./spotify.js";
+import * as spotify from "./spotify.js?v=4";
+import * as tirage from "./tirage.js?v=4";
 
 const $ = (id) => document.getElementById(id);
-
-// Durées en millisecondes : début et fin de morceau à éviter au tirage (cahier des charges §3.4)
-const EVITER_DEBUT = 15_000;
-const EVITER_FIN = 60_000;
 
 // ===== Journal =====
 
@@ -101,77 +97,87 @@ $("lancerMorceau").addEventListener("click", () => essayer(async () => {
 $("pause").addEventListener("click", () => essayer(() => spotify.mettreEnPause(appareilChoisi())));
 $("reprendre").addEventListener("click", () => essayer(() => spotify.reprendre(appareilChoisi())));
 
-// ===== Liste de lecture =====
+// ===== Tirage (étape 2) : plusieurs listes, doublons retirés, sans remise =====
 
-// Ce qu'on sait de la liste lue : ses morceaux (si Spotify les donne) ou seulement leur nombre
-let liste = null;
+let tirageEnCours = null;   // paquet mélangé (voir tirage.js)
+let morceauJoue = null;     // morceau tiré, retenu ici : on ne le redemande pas à Spotify
+let numero = 0;             // n° du morceau dans la partie
 
-function positionAuHasard(dureeMs) {
-  // Entre 15 s après le début et 1 min avant la fin ; morceau trop court : au début
-  const marge = dureeMs - EVITER_DEBUT - EVITER_FIN;
-  return marge > 0 ? EVITER_DEBUT + Math.random() * marge : 0;
+// Lit une liste. Renvoie ses morceaux, ou une liste vide en expliquant pourquoi dans « lignes »
+async function lireUneListe(id, lignes) {
+  let infos;
+  try {
+    infos = await spotify.infosListe(id);
+  } catch (erreur) {
+    lignes.push(`liste ${id} : illisible (${erreur.message})`);
+    return [];
+  }
+  if (infos.creeeParSpotify) {
+    lignes.push(`« ${infos.nom} » : refusée, liste créée par Spotify (contenu non fourni)`);
+    return [];
+  }
+  const morceaux = await spotify.morceauxDeListe(id);
+  lignes.push(`« ${infos.nom} » (${infos.proprietaire}) : ${morceaux.length} morceaux jouables`);
+  return morceaux;
 }
 
-$("lireListe").addEventListener("click", () => essayer(async () => {
-  const id = spotify.extraireIdListe($("lienListe").value);
-  if (!id) throw new Error("lien de liste non reconnu");
-  liste = null;
-  $("tirerAuHasard").disabled = true;
-  $("etatListe").textContent = "lecture…";
+$("preparerTirage").addEventListener("click", () => essayer(async () => {
+  tirageEnCours = null;
+  morceauJoue = null;
+  numero = 0;
+  $("morceauSuivant").disabled = true;
+  $("reveler").disabled = true;
+  $("reponse").hidden = true;
+  $("compteur").textContent = "";
+  $("etatListes").textContent = "lecture des listes…";
 
-  const infos = await spotify.infosListe(id);
-  noter(`liste « ${infos.nom} » de ${infos.proprietaire}, ${infos.total ?? "?"} éléments annoncés`);
-
-  // Contenu de la liste. Depuis février 2026, Spotify pourrait le refuser pour la liste
-  // d'un autre utilisateur : c'est justement ce que ce test doit établir.
-  let morceaux = [];
-  try {
-    morceaux = await spotify.morceauxDeListe(id);
-  } catch (erreur) {
-    noter(`contenu refusé : ${erreur.message}`);
+  // Un lien par ligne ; une liste collée deux fois n'est lue qu'une fois
+  const lignes = [];
+  const ids = new Set();
+  for (const lien of $("liensListes").value.split("\n")) {
+    if (!lien.trim()) continue;
+    const id = spotify.extraireIdListe(lien);
+    if (id) ids.add(id);
+    else lignes.push(`lien non reconnu : ${lien.trim()}`);
   }
 
-  if (morceaux.length > 0) {
-    liste = { id, morceaux };
-    $("etatListe").textContent =
-      `« ${infos.nom} » : ${morceaux.length} morceaux jouables (contenu lisible).`;
-  } else if (infos.total) {
-    // Plan B : on ne voit pas les morceaux, mais on peut lancer le n° X de la liste
-    liste = { id, total: infos.total };
-    $("etatListe").textContent =
-      `« ${infos.nom} » : contenu non fourni par Spotify. Tirage par n° dans la liste (1 à ${infos.total}).`;
-  } else {
-    $("etatListe").textContent = `« ${infos.nom} » : ni contenu ni nombre de morceaux fournis.`;
+  const listes = [];
+  for (const id of ids) listes.push(await lireUneListe(id, lignes));
+
+  const { morceaux, doublons } = tirage.rassembler(listes);
+  lignes.push(`Total : ${morceaux.length} morceaux différents` +
+    (doublons ? ` (${doublons} doublons retirés)` : ""));
+  $("etatListes").innerText = lignes.join("\n");
+
+  if (morceaux.length === 0) return;
+  tirageEnCours = tirage.creerTirage(morceaux);
+  $("morceauSuivant").disabled = false;
+}));
+
+$("morceauSuivant").addEventListener("click", () => essayer(async () => {
+  const morceau = tirage.tirer(tirageEnCours);
+  if (!morceau) {
+    $("compteur").textContent = "Plus aucun morceau : tous ont été joués.";
+    $("morceauSuivant").disabled = true;
     return;
   }
-  $("tirerAuHasard").disabled = false;
+  $("reponse").hidden = true;
+  await spotify.lancerMorceau(morceau.uri, tirage.positionAuHasard(morceau.dureeMs), appareilChoisi());
+  morceauJoue = morceau;
+  numero++;
+  $("reveler").disabled = false;
+  $("compteur").textContent =
+    `Morceau n° ${numero} · encore ${tirage.restants(tirageEnCours)} dans le paquet`;
 }));
 
-$("tirerAuHasard").addEventListener("click", () => essayer(async () => {
-  $("reponse").textContent = "";
-  if (liste.morceaux) {
-    const m = liste.morceaux[Math.floor(Math.random() * liste.morceaux.length)];
-    await spotify.lancerMorceau(m.uri, positionAuHasard(m.dureeMs), appareilChoisi());
-  } else {
-    // Durée inconnue d'avance : départ à 30 s, sans garantie d'éviter la fin
-    const rang = Math.floor(Math.random() * liste.total);
-    await spotify.lancerDansListe(liste.id, rang, 30_000, appareilChoisi());
-  }
-  noter("morceau tiré (titre caché)");
-}));
-
-// Montre le morceau en cours de lecture : titre, artistes, position
-$("reveler").addEventListener("click", () => essayer(async () => {
-  const enCours = await spotify.morceauEnCours();
-  if (!enCours?.item) {
-    $("reponse").textContent = "Aucun morceau en cours.";
-    return;
-  }
-  const m = enCours.item;
-  const secondes = Math.round(enCours.progress_ms / 1000);
-  $("reponse").textContent =
-    `${m.name} — ${m.artists.map((a) => a.name).join(", ")} (à ${secondes} s sur ${Math.round(m.duration_ms / 1000)} s)`;
-}));
+// Montre le morceau tiré (connu de l'appli, sans attendre Spotify)
+$("reveler").addEventListener("click", () => {
+  $("titreReponse").textContent = morceauJoue.titre;
+  $("artistesReponse").textContent = morceauJoue.artistes;
+  $("pochette").src = morceauJoue.pochette || "";
+  $("pochette").hidden = !morceauJoue.pochette;
+  $("reponse").hidden = false;
+});
 
 // ===== Démarrage =====
 

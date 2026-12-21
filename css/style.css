@@ -12,36 +12,53 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* Bandeau de titre : aplat jaune, texte noir, coin inférieur droit coupé
+   (clip-path découpe la forme : ici un rectangle dont un coin est remplacé par une oblique) */
 header {
-  padding: 14px 16px;
-  border-bottom: var(--trait-separation) solid var(--encre);
+  margin: 16px 16px 0 0;
+  padding: 12px 40px 12px 16px;
+  display: inline-block;
+  background: var(--accent-2);
+  color: var(--encre-sur-accent);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--coin-coupe)),
+                     calc(100% - var(--coin-coupe)) 100%, 0 100%);
 }
 
 h1 {
   margin: 0;
+  font-family: var(--police-titre);
   font-size: 1.5rem;
   font-weight: var(--graisse-titre);
+  text-transform: uppercase;
 }
+
+/* « >> » devant le titre, comme sur la planche */
+h1::before { content: ">> "; }
 
 main {
   max-width: 640px;
   padding: 16px;
 }
 
-/* Un bloc par partie du test, titre en étiquette noire */
 .bloc { margin-bottom: 28px; }
 
+/* Titre de section : trait fin sur toute la largeur, segment épais jaune au départ,
+   deux tirets cyan à droite. Trois dégradés « pleins » servent ici à dessiner des traits. */
 .etiquette {
-  display: inline-block;
-  background: var(--bouton-fond);
-  color: var(--bouton-texte);
-  border-radius: var(--arrondi-pilule);
-  padding: 6px 14px;
-  font-family: var(--police-bouton);
-  text-transform: lowercase;
+  display: block;
   margin: 0 0 10px;
+  padding-top: 10px;
+  font-family: var(--police-titre);
   font-size: var(--taille-texte);
   font-weight: var(--graisse-bouton);
+  color: var(--accent-2);
+  text-transform: lowercase;
+  background:
+    linear-gradient(var(--accent-2), var(--accent-2)) left top / var(--longueur-segment) var(--trait-epais) no-repeat,
+    linear-gradient(var(--encre-douce), var(--encre-douce)) left calc(var(--trait-epais) - var(--trait-fin)) / 100% var(--trait-fin) no-repeat,
+    linear-gradient(var(--accent), var(--accent)) right 40px bottom 0 / 48px 2px no-repeat,
+    linear-gradient(var(--accent), var(--accent)) right 0 bottom 0 / 24px 2px no-repeat;
+  padding-bottom: 8px;
 }
 
 .ligne {
@@ -52,37 +69,83 @@ main {
   margin: 8px 0;
 }
 
-/* Bouton de la charte : pastille noire, texte blanc, minuscules ; couleurs inversées au toucher */
+/* Bouton : rectangle cyan à coin inférieur droit coupé, texte noir, minuscules ; jaune au toucher */
 .bouton {
   background: var(--bouton-fond);
   color: var(--bouton-texte);
-  border: 1px solid var(--bouton-fond);
-  border-radius: var(--arrondi-pilule);
+  border: none;
+  border-radius: var(--arrondi);
   padding: 10px 18px;
-  font-family: var(--police-bouton);
+  font-family: var(--police-titre);
   font-size: var(--taille-texte);
   font-weight: var(--graisse-bouton);
   text-transform: lowercase;
   cursor: pointer;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--coin-coupe-bouton)),
+                     calc(100% - var(--coin-coupe-bouton)) 100%, 0 100%);
 }
 
-.bouton:active {
-  background: var(--bouton-texte);
-  color: var(--bouton-fond);
-}
+.bouton:active { background: var(--bouton-fond-touche); }
 
 .bouton:disabled { opacity: 0.35; cursor: default; }
 
-input[type="text"] {
-  flex: 1;
-  min-width: 200px;
+/* Champs : texte clair sur fond noir, trait discret dessous, cyan pendant la saisie */
+input[type="text"],
+input[type="number"] {
   font: inherit;
+  color: var(--encre);
+  background: transparent;
   border: none;
-  border-bottom: 1px solid var(--encre);
+  border-bottom: var(--trait-fin) solid var(--encre-douce);
+  border-radius: var(--arrondi);
   padding: 6px 2px;
 }
 
-select { font: inherit; padding: 4px; }
+input[type="text"] { flex: 1; min-width: 200px; }
+
+input::placeholder { color: var(--encre-douce); }
+
+select {
+  font: inherit;
+  padding: 4px;
+  color: var(--encre);
+  background: var(--fond);
+  border: var(--trait-fin) solid var(--encre-douce);
+  border-radius: var(--arrondi);
+}
+
+textarea {
+  width: 100%;
+  font: inherit;
+  font-size: 0.9rem;
+  color: var(--encre);
+  background: transparent;
+  border: var(--trait-fin) solid var(--encre-douce);
+  border-radius: var(--arrondi);
+  padding: 6px;
+}
+
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+/* Réponse révélée : pochette à gauche, titre et artistes à droite */
+.reponse {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  margin-top: 10px;
+}
+
+.reponse img { width: 96px; height: 96px; object-fit: cover; }
+
+.titreReponse {
+  font-family: var(--police-titre);
+  font-weight: var(--graisse-titre);
+  font-size: 1.2rem;
+  color: var(--accent-2);
+}
 
 .info { color: var(--encre-douce); margin: 6px 0; }
 
@@ -91,6 +154,6 @@ select { font: inherit; padding: 4px; }
   white-space: pre-wrap;
   font-size: 0.85rem;
   color: var(--encre-douce);
-  border-top: 1px solid var(--trait);
+  border-top: var(--trait-fin) solid var(--trait);
   padding-top: 8px;
 }

@@ -14,7 +14,7 @@ GitHub Pages, préfixe des clés de stockage `tubut.`).
 
 Le propriétaire du projet (Niko) a des bases très légères en programmation. L'objectif est d'obtenir
 rapidement une application qui fonctionne ; l'apprentissage se fait ailleurs. Mais chaque modification
-doit rester compréhensible et maintenable par lui. Projet frère : **RepeR** (même esprit, même charte).
+doit rester compréhensible et maintenable par lui. Projet frère : **RepeR** (même esprit, charte différente depuis le 21/12/2026).
 
 **Principe directeur : une application simple, utilisable autour d'une table** : gros boutons, peu de
 choix pendant la partie, aucune réponse visible avant le moment prévu (l'organisateur joue aussi).
@@ -40,10 +40,12 @@ choix pendant la partie, aucune réponse visible avant le moment prévu (l'organ
 - Hébergement prévu : GitHub Pages (`https://<compte>.github.io/tubut/`), ajout à l'écran d'accueil.
 - Tests en local avec l'extension VS Code Live Server, **toujours par `http://127.0.0.1:5500/`**
   (Spotify refuse `localhost`).
-- Structure : `index.html`, `css/charte.css`, `css/style.css`, `js/app.js`, `js/spotify.js`, `polices/`.
+- Structure : `index.html`, `css/charte.css`, `css/style.css`, `js/app.js`, `js/spotify.js` (tout ce qui
+  parle à Spotify), `js/tirage.js` (rassemblement des listes et tirage, sans Spotify), `polices/`.
 - **Contournement du cache** : `index.html` charge `css/charte.css?v=N`, `css/style.css?v=N` et
-  `js/app.js?v=N`. Augmenter `N` à chaque modification du CSS ou du JS (un seul numéro commun).
-  Version actuelle : **2**.
+  `js/app.js?v=N`, et `app.js` importe `./spotify.js?v=N` et `./tirage.js?v=N` (sinon le navigateur
+  peut garder l'ancienne copie d'un module). Augmenter `N` partout à chaque modification du CSS ou du
+  JS (un seul numéro commun). Version actuelle : **4**.
 - Appareils cibles : **tablette Android (Chrome)** pour le jeu ; PC Windows pour les essais.
 
 ## Spotify (vérifié dans la documentation officielle le 20/12/2026)
@@ -76,14 +78,24 @@ Spotify modifie souvent son interface de programmation : **tout appel à Spotify
 
 ## Charte graphique
 
-Reprise de RepeR : valeurs dans `css/charte.css` (variables CSS) ; `css/style.css` les utilise et
-n'écrit **jamais** une couleur, une police ou une épaisseur de trait en dur.
-- Fond blanc, encre noire ; polices **Roboto Condensed** (texte 400, titres 600) et **Dosis** (boutons,
-  étiquettes), fichiers dans `polices/` (licence SIL OFL), jamais chargées depuis un site extérieur.
-- Boutons : pastille noire, texte blanc, minuscules, couleurs inversées au toucher. Grand trait noir
-  de 4 points sous l'en-tête. Texte un peu plus grand que RepeR (tablette sur la table).
-- Exceptions propres au jeu : **couleurs des joueurs** (palette de 6, à définir), **vert pour V**
-  (`--bonne-reponse`) et **rouge pour X** (`--mauvaise-reponse`).
+**Cyberpunk** (décision du 21/12/2026, inspirée d'une planche « chara design » de Niko) : fond noir,
+cyan et jaune, **magenta au minimum**. Traits **nets, sans halo**. Valeurs dans `css/charte.css`
+(variables CSS) ; `css/style.css` les utilise et n'écrit **jamais** une couleur, une police ou une
+épaisseur de trait en dur. Les variables portent un **rôle** (`--fond`, `--encre`, `--accent`,
+`--accent-2`, `--accent-rare`…) et non une couleur : une **version « plein soleil »** (prévue, couleurs
+en gros inversées, à adapter) n'aura qu'à changer leurs valeurs.
+- Polices dans `polices/` (licence SIL OFL), jamais chargées depuis un site extérieur : **Goldman**
+  (400, 700 ; titres, étiquettes, boutons) et **Share Tech Mono** (texte). OCR A Extended, souhaitée
+  pour le texte, appartient à Monotype : impossible à diffuser dans un dépôt public.
+- Bandeau de titre jaune, texte noir en capitales précédé de « >> », coin inférieur droit coupé.
+- Titres de section : texte jaune sur un trait fin, segment épais jaune au départ, tirets cyan à droite.
+- Boutons : **rectangles** (pas d'arrondi) cyan, **coin inférieur droit coupé** (à l'essai, 21/12/2026),
+  texte noir, minuscules ; jaune au toucher.
+- Champs : texte clair, trait gris dessous ou autour, cyan pendant la saisie.
+- **Jamais de texte blanc sur une couleur vive** : texte noir (`--encre-sur-accent`).
+- Couleurs propres au jeu : **vert vif pour V** (`--bonne-reponse`), **rouge vif pour X**
+  (`--mauvaise-reponse`) ; **joueurs et buzzers** : palette « années 70 » (`--joueur-1` à `--joueur-6` :
+  orange brûlé, moutarde, avocat, denim, prune, saumon), texte noir dessus.
 
 ## État d'avancement
 
@@ -91,14 +103,22 @@ Fait :
 1. **(20/12/2026)** Test de faisabilité (`index.html` actuel = page de test) : connexion PKCE, choix de
    l'appareil, lancer un morceau à une position, pause, reprise, lecture d'une liste (à soi et d'un autre
    utilisateur), tirage au hasard et révélation. Tout fonctionne sur PC (Firefox + application Spotify).
-   Le tirage de la page de test est **avec remise** (même morceau possible deux fois de suite).
+   Vérifié aussi sur la tablette Android (Chrome + application Spotify), depuis GitHub Pages.
+2. **(20/12/2026, à tester)** Tirage (`js/tirage.js`, bloc « tirage » de la page de test) : plusieurs
+   listes (un lien par ligne), listes créées par Spotify refusées (propriétaire `spotify`), doublons
+   retirés (même adresse Spotify, ou même titre et même premier artiste une fois retirés accents,
+   « - Remastered… », « (Live) », « […] »), puis paquet **mélangé une fois** et distribué dans l'ordre
+   (sans remise sur toute la partie). Le morceau tiré est retenu par l'appli (« révéler » ne le
+   redemande pas à Spotify). Position de départ : entre 15 s et 1 min avant la fin.
 
 À faire, dans l'ordre du cahier des charges (§11) :
-2. Lecture des listes et tirage **sans remise sur toute la partie**, doublons retirés (§6).
 3. Mode papier : série avec minuteur, correction, grille des points et totaux.
 4. Thèmes et joueurs, choix du mode en début de partie.
 5. Mode buzzer : verrouillage, division V / X, exclusion après un X.
 6. Fin de partie, sauvegarde de la partie en cours.
 7. Finitions : charte, écran maintenu allumé, annulation de la dernière action.
 
-Reste à tester : la tablette Android (Chrome + application Spotify).
+**Bandeau du titre joué (20/12/2026)** : Android affiche en haut de l'écran un bandeau avec le titre du
+morceau joué par Spotify (on voit la réponse). **Constaté sur le téléphone, pas sur la tablette** (21/12/2026) :
+sans conséquence pour le jeu sur la tablette. À surveiller si un autre appareil est utilisé ; pistes :
+notifications de Spotify, mode « Ne pas déranger », plein écran, lecture sur un autre appareil.

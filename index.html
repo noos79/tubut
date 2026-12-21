@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>TubuT</title>
-  <link rel="stylesheet" href="css/charte.css?v=2">
-  <link rel="stylesheet" href="css/style.css?v=2">
+  <link rel="stylesheet" href="css/charte.css?v=4">
+  <link rel="stylesheet" href="css/style.css?v=4">
 </head>
 <body>
   <header>
@@ -45,19 +45,27 @@
       </div>
     </section>
 
-    <!-- 4. Une liste de lecture : lire son contenu, tirer un morceau au hasard -->
+    <!-- 4. Étape 2 : rassembler plusieurs listes, puis tirer sans remise -->
     <section class="bloc">
-      <h2 class="etiquette">liste de lecture</h2>
+      <h2 class="etiquette">tirage</h2>
+      <p class="info">Un lien de liste de lecture par ligne.</p>
+      <textarea id="liensListes" rows="4"></textarea>
       <div class="ligne">
-        <input type="text" id="lienListe" placeholder="lien de partage d'une liste de lecture">
-        <button id="lireListe" class="bouton">lire la liste</button>
+        <button id="preparerTirage" class="bouton">préparer le tirage</button>
       </div>
-      <p id="etatListe" class="info"></p>
+      <div id="etatListes" class="info"></div>
       <div class="ligne">
-        <button id="tirerAuHasard" class="bouton" disabled>tirer au hasard</button>
-        <button id="reveler" class="bouton">révéler le morceau</button>
+        <button id="morceauSuivant" class="bouton" disabled>morceau suivant</button>
+        <button id="reveler" class="bouton" disabled>révéler</button>
       </div>
-      <p id="reponse"></p>
+      <p id="compteur" class="info"></p>
+      <div id="reponse" class="reponse" hidden>
+        <img id="pochette" alt="">
+        <div>
+          <div id="titreReponse" class="titreReponse"></div>
+          <div id="artistesReponse"></div>
+        </div>
+      </div>
     </section>
 
     <!-- Commandes communes -->
@@ -76,6 +84,6 @@
     </section>
   </main>
 
-  <script type="module" src="js/app.js?v=2"></script>
+  <script type="module" src="js/app.js?v=4"></script>
 </body>
 </html>

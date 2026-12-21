@@ -1,53 +1,83 @@
 /* =====================================================================
-   CHARTE GRAPHIQUE (reprise de RepeR)
+   CHARTE GRAPHIQUE TubuT (cyberpunk, depuis le 21/12/2026)
+   Fond noir, cyan et jaune, magenta au minimum. Traits nets, sans halo.
    Toutes les valeurs de la charte : couleurs, polices, traits, formes.
    style.css les utilise sans jamais écrire une couleur ou une police en dur.
+
+   Les variables portent le nom d'un RÔLE (fond, encre, accent…) et non d'une
+   couleur : une future version « plein soleil » n'aura qu'à changer leurs valeurs.
    ===================================================================== */
 
 /* ===== Polices (fichiers dans le dépôt, licence SIL OFL dans polices/) ===== */
 
-/* Roboto Condensed : texte courant (400) et titres (600). Fichier « variable » : toutes les graisses */
+/* Goldman : titres, étiquettes et boutons */
 @font-face {
-  font-family: "Roboto Condensed";
+  font-family: "Goldman";
   font-style: normal;
-  font-weight: 100 900;
+  font-weight: 400;
   font-display: swap;
-  src: url("../polices/roboto-condensed.woff2") format("woff2");
+  src: url("../polices/goldman-400.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Goldman";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../polices/goldman-700.woff2") format("woff2");
 }
 
-/* Dosis : boutons et étiquettes */
+/* Share Tech Mono : texte courant (chasse fixe, allure « terminal ») */
 @font-face {
-  font-family: "Dosis";
+  font-family: "Share Tech Mono";
   font-style: normal;
-  font-weight: 200 800;
+  font-weight: 400;
   font-display: swap;
-  src: url("../polices/dosis.woff2") format("woff2");
+  src: url("../polices/share-tech-mono-400.woff2") format("woff2");
 }
 
 :root {
   /* ----- Polices ----- */
-  --police-texte: "Roboto Condensed", "Arial Narrow", sans-serif;
-  --police-bouton: "Dosis", sans-serif;
+  --police-texte: "Share Tech Mono", "Consolas", monospace;
+  --police-titre: "Goldman", sans-serif;
   --graisse-texte: 400;
-  --graisse-titre: 600;
+  --graisse-titre: 700;
   --graisse-bouton: 400;
-  --taille-texte: 1.05rem;   /* un peu plus grand que RepeR : tablette posée sur la table */
+  --taille-texte: 1.05rem;   /* tablette posée sur la table */
 
   /* ----- Couleurs de base ----- */
-  --fond: #FFFFFF;
-  --encre: #111111;
-  --encre-douce: #6E6E6E;
-  --trait: #D4D4D4;
+  --fond: #0A0A0F;           /* noir profond */
+  --encre: #E8E8F0;          /* blanc cassé : texte courant */
+  --encre-douce: #8A8AA3;    /* gris bleuté : informations, journal */
+  --trait: #3A3A4A;          /* traits discrets */
 
-  /* ----- Couleurs propres au jeu (exceptions à la charte noir et blanc) ----- */
-  --bonne-reponse: #2E9E44;    /* V */
-  --mauvaise-reponse: #D7263D; /* X */
+  /* ----- Accents ----- */
+  --accent: #00F0FF;         /* cyan : boutons, champs en saisie, tirets */
+  --accent-2: #FCEE0A;       /* jaune : bandeau de titre, étiquettes, bouton touché */
+  --accent-rare: #FF2A6D;    /* magenta : au minimum, réservé aux moments forts */
+  --encre-sur-accent: #0A0A0F; /* texte posé sur une couleur vive : toujours noir */
 
-  /* ----- Boutons et étiquettes : pastille noire, texte blanc ----- */
-  --bouton-fond: var(--encre);
-  --bouton-texte: var(--fond);
-  --arrondi-pilule: 999px;
+  /* ----- Couleurs propres au jeu ----- */
+  --bonne-reponse: #39FF14;    /* V : vert vif */
+  --mauvaise-reponse: #FF3B30; /* X : rouge vif */
 
-  /* ----- Traits ----- */
-  --trait-separation: 4pt;   /* grand trait noir sous l'en-tête */
+  /* Joueurs et buzzers : palette « années 70 », texte noir dessus */
+  --joueur-1: #E8662A;   /* orange brûlé */
+  --joueur-2: #D4A017;   /* moutarde */
+  --joueur-3: #7FA02E;   /* vert avocat */
+  --joueur-4: #4A78B5;   /* bleu denim */
+  --joueur-5: #9A62B5;   /* prune */
+  --joueur-6: #E89A8E;   /* saumon */
+
+  /* ----- Boutons : rectangles cyan à coin coupé, texte noir ; jaune au toucher ----- */
+  --bouton-fond: var(--accent);
+  --bouton-texte: var(--encre-sur-accent);
+  --bouton-fond-touche: var(--accent-2);
+  --arrondi: 0;
+
+  /* ----- Traits (inspirés de la planche « chara design ») ----- */
+  --trait-fin: 1px;          /* trait de titre de section */
+  --trait-epais: 4px;        /* segment épais au départ du trait fin */
+  --longueur-segment: 72px;  /* longueur de ce segment */
+  --coin-coupe: 18px;        /* coin coupé du bandeau de titre */
+  --coin-coupe-bouton: 10px; /* coin coupé des boutons (en bas à droite) */
 }

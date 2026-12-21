@@ -254,6 +254,8 @@ export async function infosListe(listeId) {
   return {
     nom: donnees.name,
     proprietaire: donnees.owner?.display_name,
+    // « spotify » : liste créée par Spotify lui-même (« This Is… »), dont le contenu n'est pas fourni
+    creeeParSpotify: donnees.owner?.id === "spotify",
     // Spotify a renommé « tracks » en « items » en février 2026 : on accepte les deux
     total: donnees.items?.total ?? donnees.tracks?.total ?? null,
   };
