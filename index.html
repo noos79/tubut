@@ -4,15 +4,15 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>TubuT</title>
-  <link rel="stylesheet" href="css/charte.css?v=9">
-  <link rel="stylesheet" href="css/style.css?v=9">
+  <link rel="stylesheet" href="css/charte.css?v=11">
+  <link rel="stylesheet" href="css/style.css?v=11">
 </head>
 <body>
   <header>
     <h1 id="titrePage">TubuT · préparation</h1>
   </header>
 
-  <!-- ===== Page 1 : préparation (connexion, appareil, listes) ===== -->
+  <!-- ===== Préparation : connexion, appareil, partie ===== -->
   <main id="ecranPreparation" class="ecran">
     <!-- 1. Connexion à Spotify -->
     <section class="bloc">
@@ -34,51 +34,46 @@
       </div>
     </section>
 
-    <!-- 3. Rassembler plusieurs listes, puis tirer sans remise -->
-    <section class="bloc">
-      <h2 class="etiquette">listes</h2>
-      <p class="info">Un lien de liste de lecture par ligne.</p>
-      <textarea id="liensListes" rows="4"></textarea>
-      <div class="ligne">
-        <button id="preparerTirage" class="bouton">préparer le tirage</button>
-      </div>
-      <div id="etatListes" class="info"></div>
-    </section>
-
-    <!-- 4. Joueurs (provisoire : un nom par ligne ; vrai écran Joueurs à l'étape 4) -->
-    <section class="bloc">
-      <h2 class="etiquette">joueurs</h2>
-      <p class="info">Un nom par ligne, de 2 à 6 joueurs, dans l'ordre autour de la table.</p>
-      <textarea id="nomsJoueurs" rows="4"></textarea>
-    </section>
-
-    <!-- 5. Partie en mode papier -->
+    <!-- 3. Partie : mode, thèmes, joueurs, réglages -->
     <section class="bloc">
       <h2 class="etiquette">partie</h2>
-      <div class="ligne">
-        <label><input type="number" id="nombreSeries" min="1" max="20" class="nombre"> séries de</label>
-        <label><input type="number" id="morceauxParSerie" min="1" max="50" class="nombre"> morceaux</label>
+      <div class="libelle">mode</div>
+      <div class="ligne" id="choixMode">
+        <button class="bouton choix" data-mode="papier" aria-pressed="true">papier</button>
+        <button class="bouton choix" data-mode="buzzer" aria-pressed="false" disabled>buzzer (à venir)</button>
+        <button class="bouton choix" data-mode="entrainement" aria-pressed="false">entraînement</button>
       </div>
+
+      <div class="libelle">thèmes</div>
+      <div class="ligne" id="choixThemes"></div>
       <div class="ligne">
-        <label>écoute <input type="number" id="dureeEcoute" min="5" max="120" class="nombre"> s</label>
-        <label>écriture <input type="number" id="dureeEcriture" min="0" max="60" class="nombre"> s</label>
+        <button id="allerThemes" class="bouton">gérer les thèmes</button>
       </div>
+
+      <div id="reglagesJoueurs">
+        <div class="libelle">joueurs</div>
+        <div class="ligne" id="apercuJoueurs"></div>
+        <div class="ligne">
+          <button id="allerJoueurs" class="bouton">gérer les joueurs</button>
+        </div>
+      </div>
+
+      <div id="reglagesPapier">
+        <div class="libelle">réglages</div>
+        <div class="ligne">
+          <label><input type="number" id="nombreSeries" min="1" max="20" class="nombre"> séries de</label>
+          <label><input type="number" id="morceauxParSerie" min="1" max="50" class="nombre"> morceaux</label>
+        </div>
+        <div class="ligne">
+          <label>écoute <input type="number" id="dureeEcoute" min="5" max="120" class="nombre"> s</label>
+          <label>écriture <input type="number" id="dureeEcriture" min="0" max="60" class="nombre"> s</label>
+        </div>
+      </div>
+
+      <p id="etatLecture" class="info"></p>
       <div class="ligne">
         <button id="revenirPartie" class="bouton" hidden>revenir à la partie</button>
-        <button id="allerEntrainement" class="bouton" disabled>entraînement</button>
-        <button id="allerAuJeu" class="bouton" disabled>jouer</button>
-      </div>
-    </section>
-
-    <!-- Essai : un morceau précis, lancé à une position -->
-    <section class="bloc">
-      <h2 class="etiquette">essai d'un morceau</h2>
-      <div class="ligne">
-        <input type="text" id="lienMorceau" placeholder="lien de partage d'un morceau Spotify">
-      </div>
-      <div class="ligne">
-        <label>départ à <input type="number" id="departSecondes" value="60" min="0" style="width:5em"> s</label>
-        <button id="lancerMorceau" class="bouton">lancer</button>
+        <button id="jouer" class="bouton">jouer</button>
       </div>
     </section>
 
@@ -89,10 +84,37 @@
     </section>
   </main>
 
-  <!-- ===== Page 2 : jeu, mode papier (écoute, correction, classement) ===== -->
+  <!-- ===== Thèmes : nom et listes de lecture Spotify ===== -->
+  <main id="ecranThemes" class="ecran" hidden>
+    <div class="ligne">
+      <button class="bouton retourPreparation">préparation</button>
+    </div>
+    <p class="info">Conseil : de grandes listes créées par d'autres utilisateurs, pour que
+      l'organisateur ne connaisse pas leur contenu. Les listes créées par Spotify lui-même
+      (« This Is… ») sont refusées : Spotify n'en donne pas le contenu.</p>
+    <div id="listeThemes"></div>
+    <div class="ligne">
+      <button id="nouveauTheme" class="bouton">nouveau thème</button>
+    </div>
+  </main>
+
+  <!-- ===== Joueurs : de 2 à 6, dans l'ordre autour de la table ===== -->
+  <main id="ecranJoueurs" class="ecran" hidden>
+    <div class="ligne">
+      <button class="bouton retourPreparation">préparation</button>
+    </div>
+    <p class="info">Dans l'ordre autour de la table (la feuille passe au joueur suivant).
+      Toucher une couleur la donne au joueur ; s'il le faut, les deux joueurs échangent leurs couleurs.</p>
+    <div id="listeJoueurs"></div>
+    <div class="ligne">
+      <button id="nouveauJoueur" class="bouton">ajouter un joueur</button>
+    </div>
+  </main>
+
+  <!-- ===== Jeu : mode papier (écoute, correction, classement) et entraînement ===== -->
   <main id="ecranJeu" class="ecran" hidden>
     <div class="ligne">
-      <button id="retourPreparation" class="bouton">préparation</button>
+      <button class="bouton retourPreparation">préparation</button>
     </div>
 
     <!-- Écoute d'une série : n° du morceau et minuteur, aucune réponse affichée -->
@@ -180,6 +202,6 @@
     </section>
   </main>
 
-  <script type="module" src="js/app.js?v=9"></script>
+  <script type="module" src="js/app.js?v=11"></script>
 </body>
 </html>

@@ -40,12 +40,24 @@ choix pendant la partie, aucune réponse visible avant le moment prévu (l'organ
 - Hébergement prévu : GitHub Pages (`https://<compte>.github.io/tubut/`), ajout à l'écran d'accueil.
 - Tests en local avec l'extension VS Code Live Server, **toujours par `http://127.0.0.1:5500/`**
   (Spotify refuse `localhost`).
-- Structure : `index.html`, `css/charte.css`, `css/style.css`, `js/app.js`, `js/spotify.js` (tout ce qui
-  parle à Spotify), `js/tirage.js` (rassemblement des listes et tirage, sans Spotify), `polices/`.
+- Structure (découpage du 22/12/2026) : `index.html`, `css/charte.css`, `css/style.css`, `polices/`, et
+  dans `js/` un fichier par sujet :
+  - `app.js` : point d'entrée ; passage d'un écran à l'autre, connexion, appareils, bouton « jouer » ;
+  - `commun.js` : outils partagés (`$`, `montrerPage`, `montrerVue`, journal `noter` / `essayer` /
+    `expliquer`, `appareilChoisi`, mémoire `lireMemoire` / `ecrireMemoire`, `element`, `bouton`) ;
+  - `reglages.js` : écrans Thèmes et Joueurs, bloc « partie » de la préparation, lecture des listes ;
+  - `papier.js` : mode papier (minuteur, écoute, correction, scores, écran allumé) ; l'état de la
+    partie y reste enfermé, le reste de l'appli passe par `partieInachevee`, `abandonnerPartie`,
+    `mettreEnPauseSiEcoute`, `revenirALaPartie` ;
+  - `entrainement.js` : entraînement ;
+  - `tirage.js` : rassemblement des listes et tirage, sans Spotify ;
+  - `spotify.js` : tout ce qui parle à Spotify.
 - **Contournement du cache** : `index.html` charge `css/charte.css?v=N`, `css/style.css?v=N` et
-  `js/app.js?v=N`, et `app.js` importe `./spotify.js?v=N` et `./tirage.js?v=N` (sinon le navigateur
+  `js/app.js?v=N`, et **chaque import entre fichiers JS porte aussi `?v=N`** (sinon le navigateur
   peut garder l'ancienne copie d'un module). Augmenter `N` partout à chaque modification du CSS ou du
-  JS (un seul numéro commun). Version actuelle : **9**.
+  JS (un seul numéro commun). **Tous les imports doivent porter exactement le même `N`** : deux adresses
+  différentes (`commun.js?v=11` et `commun.js?v=12`) chargeraient deux copies du même fichier, chacune
+  avec ses propres données. Version actuelle : **11**.
 - Appareils cibles : **tablette Android (Chrome)** pour le jeu ; PC Windows pour les essais.
 
 ## Spotify (vérifié dans la documentation officielle le 20/12/2026)
@@ -120,11 +132,10 @@ Fait :
    et des artistes, jusqu'à « révéler ».
 
 3. **(21/12/2026, à tester)** **Mode papier** (cahier des charges §4) :
-   - Préparation : bloc « joueurs » **provisoire** (un nom par ligne, 2 à 6, couleurs `--joueur-1`… dans
-     l'ordre ; vrai écran Joueurs à l'étape 4) et bloc « partie » (séries × morceaux, durée d'écoute,
-     temps d'écriture ; par défaut 2 × 10, 30 s, 5 s). Mémorisés dans `localStorage` (`tubut.joueurs`,
-     `tubut.parametres`). « jouer » vérifie qu'il y a assez de morceaux ; chaque partie remélange le
-     paquet. Une partie en cours : « revenir à la partie », ou « jouer » la recommence après confirmation.
+   - Réglages (dans la préparation, voir 4) : séries × morceaux, durée d'écoute, temps d'écriture ;
+     par défaut 2 × 10, 30 s, 5 s. « jouer » vérifie qu'il y a assez de morceaux ; chaque partie
+     remélange le paquet. Une partie en cours : « revenir à la partie », ou une nouvelle partie
+     l'abandonne après confirmation.
    - Écoute (`vueEcoute`) : n° du morceau en grand, carré « ? », minuteur (cyan ; magenta pendant
      l'écriture). Fin du minuteur → pause, temps d'écriture, morceau suivant automatique. « pause » arrête
      minuteur et musique. **« réécouter » relance l'extrait depuis sa position de départ, le minuteur
@@ -136,15 +147,38 @@ Fait :
      (rang, détail par série, total ; ex aequo = même rang). Points modifiables jusqu'à « série
      suivante » (confirmation). Dernière série : « terminer la partie » → classement final (`vueFin`).
    - **Écran maintenu allumé** (Wake Lock) pendant toute la partie, redemandé au retour au premier plan.
-   - **Entraînement** (`vueEntrainement`, bouton à côté de « jouer », 21/12/2026) : comme l'ancienne page
+   - **Entraînement** (`vueEntrainement`, troisième mode depuis l'étape 4, 21/12/2026) : comme l'ancienne page
      de test, sans joueurs, minuteur ni points. « morceau suivant » cache la réponse (carré « ? », trait
      d'environ 15 caractères à la place du titre et des artistes, `masque`) jusqu'à « révéler » ; pause,
      reprendre. Une partie inachevée est abandonnée (après confirmation) : les deux se disputeraient la
      lecture Spotify.
    - Limite : la partie n'est **pas encore sauvegardée** (étape 6) : recharger la page la perd.
 
+4. **(21/12/2026, à tester)** **Thèmes, joueurs, choix du mode** (cahier des charges §3.2 à §3.4).
+   Quatre écrans (`<main class="ecran">`, un seul visible, `montrerPage`) : préparation, thèmes, joueurs,
+   jeu (partagé avec l'entraînement). Boutons « préparation » de retour : classe `retourPreparation`.
+   Le bloc d'essai d'un morceau (test de faisabilité) et le champ des listes ont été retirés.
+   - **Préparation** : connexion, appareil, puis « partie » : **mode** en trois boutons (papier / buzzer
+     grisé jusqu'à l'étape 5 / entraînement ; `aria-pressed`), **thèmes cochés** (boutons « nom · nombre
+     de morceaux »), aperçu des joueurs, réglages du mode papier (joueurs et réglages cachés en
+     entraînement), un seul bouton **« jouer »**. Mode, thèmes cochés et réglages mémorisés
+     (`tubut.parametres`). Journal en bas.
+   - **« jouer »** (décision du 21/12/2026) : **relit à chaque fois** le contenu des listes des thèmes
+     cochés (`lireThemesCoches` ; une liste présente dans deux thèmes n'est lue qu'une fois ; doublons
+     retirés), avec l'avancement dans `etatLecture`, puis lance le mode choisi.
+   - **Thèmes** (`tubut.themes` = `[{ id, nom, listes: [{ id, nom, proprietaire, morceaux }] }]`) :
+     nouveau thème, renommer, supprimer (noms uniques, sans tenir compte des majuscules) ; par thème,
+     ses listes (« retirer ») et un champ pour en ajouter une. À l'ajout, la liste est **lue en entier**
+     pour compter ses morceaux jouables (connexion nécessaire) ; refusée si créée par Spotify, vide ou
+     déjà dans le thème. Conseil rappelé à l'écran. Saisies par `prompt`, comme dans RepeR.
+   - **Joueurs** (décision du 21/12/2026 : **une seule liste de 6 au plus** = les joueurs de la
+     prochaine partie, dans l'ordre autour de la table) : `tubut.joueurs` = `[{ id, nom, couleur }]`,
+     `couleur` = 1 à 6 (`--joueur-N`). Ajouter (première couleur libre), renommer, retirer, « monter » ;
+     les six couleurs sous chaque joueur : en toucher une la donne au joueur, et celui qui l'avait
+     prend son ancienne couleur (échange). L'ancien format (liste de noms) est converti à la lecture.
+   - Actions discrètes d'une ligne (retirer, renommer, monter…) : texte gris seul (classe `action`).
+
 À faire, dans l'ordre du cahier des charges (§11) :
-4. Thèmes et joueurs, choix du mode en début de partie.
 5. Mode buzzer : verrouillage, division V / X, exclusion après un X.
 6. Fin de partie, sauvegarde de la partie en cours.
 7. Finitions : annulation de la dernière action (charte et écran allumé : faits).
