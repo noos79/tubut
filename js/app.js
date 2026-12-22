@@ -1,35 +1,43 @@
 // =====================================================================
-// TubuT : point d'entrée de l'appli (étapes 1 à 4 du cahier des charges).
+// TubuT : point d'entrée de l'appli (étapes 1 à 5 du cahier des charges).
 // Ici : passage d'un écran à l'autre, connexion à Spotify, appareil de lecture, bouton « jouer ».
 // Le reste est rangé par sujet :
 //   commun.js        outils partagés (écrans, journal, mémoire de l'appareil)
 //   reglages.js      thèmes, joueurs, bloc « partie » de la préparation
 //   papier.js        mode papier (écoute, correction, scores)
+//   buzzer.js        mode buzzer (plateau, buzzers, +1 / +2 / X)
+//   minuteur.js      minuteur et écran allumé (papier et buzzer)
 //   entrainement.js  entraînement
 //   tirage.js        rassemblement des listes et tirage (sans Spotify)
 //   spotify.js       tout ce qui parle à Spotify
 // Attention : tous les imports portent le même « ?v=N » (sinon un fichier serait chargé deux fois).
 // =====================================================================
 
-import * as spotify from "./spotify.js?v=11";
-import { $, montrerPage, noter, essayer } from "./commun.js?v=11";
-import * as reglages from "./reglages.js?v=11";
-import * as papier from "./papier.js?v=11";
-import * as entrainement from "./entrainement.js?v=11";
+import * as spotify from "./spotify.js?v=12";
+import { $, montrerPage, noter, essayer } from "./commun.js?v=12";
+import * as reglages from "./reglages.js?v=12";
+import * as papier from "./papier.js?v=12";
+import * as buzzer from "./buzzer.js?v=12";
+import * as entrainement from "./entrainement.js?v=12";
+
+// Partie commencée et pas terminée (une seule à la fois) : le module de son mode, ou null
+function partieEnCours() {
+  return [papier, buzzer].find((mode) => mode.partieInachevee()) ?? null;
+}
 
 // ===== Passage d'un écran à l'autre =====
 
-// Retour à la préparation : met la série en pause si elle tourne (ex. changer d'appareil)
+// Retour à la préparation : met la série ou la manche en pause si elle tourne (ex. changer d'appareil)
 document.querySelectorAll(".retourPreparation").forEach((boutonRetour) => {
   boutonRetour.addEventListener("click", () => {
-    papier.mettreEnPauseSiEcoute();
+    partieEnCours()?.mettreEnPauseSiEcoute();
     reglages.afficherPreparation();
-    $("revenirPartie").hidden = !papier.partieInachevee();
+    $("revenirPartie").hidden = !partieEnCours();
     montrerPage("preparation");
   });
 });
 
-$("revenirPartie").addEventListener("click", () => papier.revenirALaPartie());
+$("revenirPartie").addEventListener("click", () => partieEnCours()?.revenirALaPartie());
 
 $("allerThemes").addEventListener("click", () => {
   reglages.enregistrerParametres();
@@ -95,12 +103,14 @@ $("jouer").addEventListener("click", () => essayer(async () => {
     alert("Cocher au moins un thème.");
     return;
   }
-  const choix = mode === "papier" ? reglages.verifierPapier() : null;
-  if (mode === "papier" && !choix) return;
+  const verifier = { papier: reglages.verifierPapier, buzzer: reglages.verifierBuzzer }[mode];
+  const choix = verifier ? verifier() : null;
+  if (verifier && !choix) return;
   // Une partie inachevée et une nouvelle se disputeraient la lecture Spotify : une seule à la fois
-  if (papier.partieInachevee()) {
+  const enCours = partieEnCours();
+  if (enCours) {
     if (!confirm("Une partie est en cours : l'abandonner ? Ses points seront perdus.")) return;
-    papier.abandonnerPartie();
+    enCours.abandonnerPartie();
   }
   if (!spotify.estConnecte()) {
     alert("Se connecter d'abord à Spotify.");
@@ -123,12 +133,15 @@ $("jouer").addEventListener("click", () => essayer(async () => {
     entrainement.commencerEntrainement(morceaux);
     return;
   }
-  const necessaires = choix.parametres.series * choix.parametres.parSerie;
+  const necessaires = mode === "papier"
+    ? choix.parametres.series * choix.parametres.parSerie
+    : choix.parametres.manches;
   if (necessaires > morceaux.length) {
     alert(`Il faut ${necessaires} morceaux pour cette partie, les thèmes cochés n'en donnent que ${morceaux.length}.`);
     return;
   }
-  papier.commencerPapier(choix, morceaux);
+  if (mode === "papier") papier.commencerPapier(choix, morceaux);
+  else buzzer.commencerBuzzer(choix, morceaux);
 }));
 
 // ===== Démarrage =====

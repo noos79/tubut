@@ -1,72 +1,17 @@
 // =====================================================================
 // MODE PAPIER (cahier des charges §4) : écoute d'une série avec minuteur et temps d'écriture,
 // correction réponse par réponse, grille des points (0 / 1 / 2), scores et classement final.
-// Garde aussi l'écran allumé pendant la partie.
+// L'écran reste allumé pendant la partie (minuteur.js).
 // =====================================================================
 
-import * as spotify from "./spotify.js?v=11";
-import * as tirage from "./tirage.js?v=11";
-import { $, montrerPage, montrerVue, noter, essayer, expliquer, appareilChoisi, element } from "./commun.js?v=11";
-import { etiquetteJoueur } from "./reglages.js?v=11";
+import * as spotify from "./spotify.js?v=12";
+import * as tirage from "./tirage.js?v=12";
+import { $, montrerPage, montrerVue, noter, essayer, expliquer, appareilChoisi, element } from "./commun.js?v=12";
+import { etiquetteJoueur } from "./reglages.js?v=12";
+import { creerMinuteur, garderEcranAllume, libererEcran } from "./minuteur.js?v=12";
 
-// ===== Écran allumé pendant la partie (Wake Lock) =====
-// Sans cela, la tablette se met en veille pendant une série, où personne ne la touche.
-// Le navigateur libère ce verrou quand la page passe à l'arrière-plan : on le redemande au retour.
-
-let verrouEcran = null;
-
-async function garderEcranAllume() {
-  if (!("wakeLock" in navigator)) return;   // navigateur qui ne le connaît pas : tant pis
-  try {
-    verrouEcran = await navigator.wakeLock.request("screen");
-  } catch (erreur) {
-    noter(`écran allumé : refusé (${erreur.message})`);
-  }
-}
-
-function libererEcran() {
-  verrouEcran?.release();
-  verrouEcran = null;
-}
-
-document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "visible" && partie && partie.phase !== "fin") garderEcranAllume();
-});
-
-// ===== Minuteur =====
-// Il compte à partir de l'heure de fin prévue (plus juste qu'un simple « moins une seconde »).
-
-const minuteur = { fin: 0, resteMs: 0, enPause: true, intervalle: null, quandFini: null };
-
-function demarrerMinuteur(secondes, quandFini) {
-  clearInterval(minuteur.intervalle);
-  minuteur.resteMs = secondes * 1000;
-  minuteur.quandFini = quandFini;
-  reprendreMinuteur();
-}
-
-function reprendreMinuteur() {
-  minuteur.fin = Date.now() + minuteur.resteMs;
-  minuteur.enPause = false;
-  minuteur.intervalle = setInterval(battement, 200);
-  battement();
-}
-
-function arreterMinuteur() {
-  clearInterval(minuteur.intervalle);
-  minuteur.resteMs = Math.max(0, minuteur.fin - Date.now());
-  minuteur.enPause = true;
-}
-
-function battement() {
-  const reste = Math.max(0, minuteur.fin - Date.now());
-  $("minuteur").textContent = Math.ceil(reste / 1000);
-  if (reste === 0) {
-    clearInterval(minuteur.intervalle);
-    minuteur.enPause = true;
-    minuteur.quandFini();
-  }
-}
+// Minuteur de l'écoute et du temps d'écriture (minuteur.js)
+const minuteur = creerMinuteur("minuteur");
 
 // ===== Partie en mode papier =====
 // partie = {
@@ -134,15 +79,14 @@ async function lancerMorceauEcoute() {
   } catch (erreur) {
     noter(`⚠ ${erreur.message}`);
     $("etatEcoute").textContent = `Lecture impossible : ${expliquer(erreur)} Puis « reprendre ».`;
-    minuteur.resteMs = partie.parametres.ecoute * 1000;
-    minuteur.quandFini = finEcoute;
+    minuteur.preparer(partie.parametres.ecoute, finEcoute);
     mettreEcouteEnPause(false);
     return;
   }
   partie.lance = true;
   $("etatEcoute").textContent = "écoute…";
   $("pauseEcoute").textContent = "pause";
-  demarrerMinuteur(partie.parametres.ecoute, finEcoute);
+  minuteur.demarrer(partie.parametres.ecoute, finEcoute);
 }
 
 // Fin de l'écoute : la musique s'arrête, il reste le temps d'écrire
@@ -152,7 +96,7 @@ function finEcoute() {
   $("reecouter").disabled = true;   // le minuteur continue : réécouter n'a plus de sens ici
   $("etatEcoute").textContent = "écrivez !";
   $("minuteur").classList.add("ecriture");
-  demarrerMinuteur(partie.parametres.ecriture, finEcriture);
+  minuteur.demarrer(partie.parametres.ecriture, finEcriture);
 }
 
 function finEcriture() {
@@ -162,8 +106,7 @@ function finEcriture() {
 
 // Pause : arrête le minuteur et, pendant l'écoute, la musique
 function mettreEcouteEnPause(arreterMusique = true) {
-  if (!minuteur.enPause) arreterMinuteur();
-  minuteur.enPause = true;
+  minuteur.arreter();
   if (arreterMusique && partie.phase === "ecoute" && partie.lance) {
     essayer(() => spotify.mettreEnPause(appareilChoisi()));
   }
@@ -184,7 +127,7 @@ $("pauseEcoute").addEventListener("click", () => {
   if (partie.phase === "ecoute") essayer(() => spotify.reprendre(appareilChoisi()));
   $("pauseEcoute").textContent = "pause";
   $("etatEcoute").textContent = partie.phase === "ecoute" ? "écoute…" : "écrivez !";
-  reprendreMinuteur();
+  minuteur.reprendre();
 });
 
 // Réécouter : même morceau, depuis sa position de départ ; le minuteur continue là où il en était
@@ -195,7 +138,7 @@ $("reecouter").addEventListener("click", () => essayer(async () => {
   if (minuteur.enPause) {
     $("pauseEcoute").textContent = "pause";
     $("etatEcoute").textContent = "écoute…";
-    reprendreMinuteur();
+    minuteur.reprendre();
   }
 }));
 
@@ -358,7 +301,7 @@ export function partieInachevee() {
 
 // Abandonne la partie en cours (avant d'en commencer une autre ou de s'entraîner)
 export function abandonnerPartie() {
-  arreterMinuteur();
+  minuteur.arreter();
   libererEcran();
   partie = null;
 }

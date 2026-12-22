@@ -46,9 +46,12 @@ choix pendant la partie, aucune réponse visible avant le moment prévu (l'organ
   - `commun.js` : outils partagés (`$`, `montrerPage`, `montrerVue`, journal `noter` / `essayer` /
     `expliquer`, `appareilChoisi`, mémoire `lireMemoire` / `ecrireMemoire`, `element`, `bouton`) ;
   - `reglages.js` : écrans Thèmes et Joueurs, bloc « partie » de la préparation, lecture des listes ;
-  - `papier.js` : mode papier (minuteur, écoute, correction, scores, écran allumé) ; l'état de la
-    partie y reste enfermé, le reste de l'appli passe par `partieInachevee`, `abandonnerPartie`,
-    `mettreEnPauseSiEcoute`, `revenirALaPartie` ;
+  - `papier.js` : mode papier (écoute, correction, scores) ; `buzzer.js` : mode buzzer (plateau,
+    buzzers, +1 / +2 / X). L'état de chaque partie reste enfermé dans son fichier ; le reste de l'appli
+    passe par les mêmes quatre fonctions dans les deux : `partieInachevee`, `abandonnerPartie`,
+    `mettreEnPauseSiEcoute`, `revenirALaPartie` (`partieEnCours` d'`app.js` trouve la partie en cours) ;
+  - `minuteur.js` : minuteur (`creerMinuteur(idAffichage)` : `preparer`, `demarrer`, `reprendre`,
+    `arreter`, `enPause`) et écran allumé (`garderEcranAllume`, `libererEcran`), pour papier et buzzer ;
   - `entrainement.js` : entraînement ;
   - `tirage.js` : rassemblement des listes et tirage, sans Spotify ;
   - `spotify.js` : tout ce qui parle à Spotify.
@@ -57,7 +60,7 @@ choix pendant la partie, aucune réponse visible avant le moment prévu (l'organ
   peut garder l'ancienne copie d'un module). Augmenter `N` partout à chaque modification du CSS ou du
   JS (un seul numéro commun). **Tous les imports doivent porter exactement le même `N`** : deux adresses
   différentes (`commun.js?v=11` et `commun.js?v=12`) chargeraient deux copies du même fichier, chacune
-  avec ses propres données. Version actuelle : **11**.
+  avec ses propres données. Version actuelle : **12**.
 - Appareils cibles : **tablette Android (Chrome)** pour le jeu ; PC Windows pour les essais.
 
 ## Spotify (vérifié dans la documentation officielle le 20/12/2026)
@@ -159,7 +162,7 @@ Fait :
    jeu (partagé avec l'entraînement). Boutons « préparation » de retour : classe `retourPreparation`.
    Le bloc d'essai d'un morceau (test de faisabilité) et le champ des listes ont été retirés.
    - **Préparation** : connexion, appareil, puis « partie » : **mode** en trois boutons (papier / buzzer
-     grisé jusqu'à l'étape 5 / entraînement ; `aria-pressed`), **thèmes cochés** (boutons « nom · nombre
+     / entraînement ; `aria-pressed`), **thèmes cochés** (boutons « nom · nombre
      de morceaux »), aperçu des joueurs, réglages du mode papier (joueurs et réglages cachés en
      entraînement), un seul bouton **« jouer »**. Mode, thèmes cochés et réglages mémorisés
      (`tubut.parametres`). Journal en bas.
@@ -179,7 +182,33 @@ Fait :
    - Actions discrètes d'une ligne (retirer, renommer, monter…) : texte gris seul (classe `action`).
 
 À faire, dans l'ordre du cahier des charges (§11) :
-5. Mode buzzer : verrouillage, division V / X, exclusion après un X.
+5. **(22/12/2026, à tester)** **Mode buzzer** (cahier des charges §5), `buzzer.js`. Décisions du
+   22/12/2026 : **barème 0 / 1 / 2** comme le mode papier ; partie en **nombre de manches** (réglage
+   « manches », 20 d'office ; la durée d'écoute est commune aux deux modes) ; buzzers sur les **deux
+   grands côtés** ; **thème non affiché**.
+   - Préparation : les réglages affichés dépendent du mode (`reglagesPartie` : séries et écriture en
+     papier, manches en buzzer, écoute pour les deux). Il faut au moins autant de morceaux que de manches.
+   - **Plateau** (`ecranBuzzer`, classe `plateau`) : tout l'écran, par-dessus l'en-tête. Trois bandes :
+     buzzers du haut (rangée **retournée de 180°** pour les joueurs d'en face), centre, buzzers du bas.
+     Centre en trois colonnes de côté égales : manche, scores et état à gauche ; **minuteur en grand au
+     milieu de l'écran** ; réponse et boutons (« préparation », « pause », « manche suivante ») à droite.
+     Joueurs dans l'ordre autour de la table : première moitié en bas de gauche à droite, le reste en
+     haut (la rangée retournée continue le tour). **Nombre impair : une case vide** termine la rangée du
+     haut, pour que tous les buzzers aient la même taille. Pas de zoom, défilement, sélection ni menu d'appui long.
+   - **Buzz** sur `pointerdown` : le premier l'emporte, tout est décidé dans le même traitement (un
+     deuxième doigt trouve la phase « reponse » et ne fait rien). Musique et minuteur en pause ; le
+     buzzer appuyé se divise en **+1 / +2 / X** (vert, vert, rouge), les autres sont éteints.
+   - **Protection contre une validation involontaire** : +1 / +2 / X n'obéissent qu'à un appui
+     **commencé sur eux** (le doigt qui a buzzé, posé avant la division, ne valide rien en se levant)
+     et ignorent tout appui pendant `PROTECTION_APRES_BUZZ` (400 ms) après le buzz.
+   - +1 / +2 : points au joueur, fin de manche. X : joueur **écarté** (gris, nom barré) jusqu'à la fin
+     de la manche, musique et minuteur reprennent. Fin de manche sans gagnant : tous écartés ou temps
+     écoulé (la musique s'arrête). La réponse s'affiche, puis « manche suivante », ou « classement »
+     après la dernière (`vueFin`, rang, joueur, points ; ex aequo = même rang).
+   - « pause » arrête musique et minuteur (buzzers éteints) ; échec du lancement : « reprendre »
+     réessaie. « préparation » met la manche en pause, « revenir à la partie » y ramène.
+   - Limites : le centre se lit depuis le bas seulement ; un +1 / +2 / X donné par erreur ne se corrige
+     pas encore (étape 7).
 6. Fin de partie, sauvegarde de la partie en cours.
 7. Finitions : annulation de la dernière action (charte et écran allumé : faits).
 

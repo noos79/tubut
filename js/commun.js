@@ -3,7 +3,7 @@
 // mémoire de l'appareil, appareil de lecture choisi.
 // =====================================================================
 
-import * as spotify from "./spotify.js?v=11";
+import * as spotify from "./spotify.js?v=12";
 
 export const $ = (id) => document.getElementById(id);
 
@@ -15,6 +15,7 @@ const TITRES = {
   joueurs: "TubuT · joueurs",
   jeu: "TubuT · jeu",
   entrainement: "TubuT · entraînement",
+  buzzer: "TubuT · buzzer",
 };
 
 export function montrerPage(page) {
@@ -22,6 +23,7 @@ export function montrerPage(page) {
   $("ecranThemes").hidden = page !== "themes";
   $("ecranJoueurs").hidden = page !== "joueurs";
   $("ecranJeu").hidden = page !== "jeu" && page !== "entrainement";   // ils partagent cet écran
+  $("ecranBuzzer").hidden = page !== "buzzer";   // plateau du mode buzzer : tout l'écran
   $("titrePage").textContent = TITRES[page];
   window.scrollTo(0, 0);
 }

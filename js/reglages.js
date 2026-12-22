@@ -1,19 +1,19 @@
 // =====================================================================
 // RÉGLAGES (cahier des charges §3.2 à §3.4) : écrans Thèmes et Joueurs, et bloc « partie »
-// de la préparation (mode, thèmes cochés, réglages du mode papier). Tout est mémorisé
+// de la préparation (mode, thèmes cochés, réglages des modes papier et buzzer). Tout est mémorisé
 // sur l'appareil. Lit aussi le contenu des listes des thèmes cochés, à chaque « jouer ».
 // =====================================================================
 
-import * as spotify from "./spotify.js?v=11";
-import * as tirage from "./tirage.js?v=11";
-import { $, essayer, lireMemoire, ecrireMemoire, nouvelId, element, bouton } from "./commun.js?v=11";
+import * as spotify from "./spotify.js?v=12";
+import * as tirage from "./tirage.js?v=12";
+import { $, essayer, lireMemoire, ecrireMemoire, nouvelId, element, bouton } from "./commun.js?v=12";
 
 // Mémoire de l'appareil (localStorage) : clés préfixées « tubut. »
 const CLE_THEMES = "tubut.themes";
 const CLE_JOUEURS = "tubut.joueurs";
 const CLE_PARAMETRES = "tubut.parametres";
 const PARAMETRES_PAR_DEFAUT = {
-  mode: "papier", themes: [], series: 2, parSerie: 10, ecoute: 30, ecriture: 5,
+  mode: "papier", themes: [], series: 2, parSerie: 10, ecoute: 30, ecriture: 5, manches: 20,
 };
 const JOUEURS_MAX = 6;   // autant que de couleurs dans la charte (--joueur-1 à --joueur-6)
 
@@ -300,14 +300,18 @@ export function afficherPreparation() {
   $("morceauxParSerie").value = parametres.parSerie;
   $("dureeEcoute").value = parametres.ecoute;
   $("dureeEcriture").value = parametres.ecriture;
+  $("nombreManches").value = parametres.manches;
   afficherSelonMode();
 }
 
-// Les joueurs et les réglages ne servent pas à l'entraînement : cachés
+// Seuls les réglages du mode choisi sont visibles (l'entraînement n'a ni joueurs ni réglages)
 function afficherSelonMode() {
-  const entrainement = modeChoisi() === "entrainement";
-  $("reglagesJoueurs").hidden = entrainement;
-  $("reglagesPapier").hidden = entrainement;
+  const mode = modeChoisi();
+  $("reglagesJoueurs").hidden = mode === "entrainement";
+  $("reglagesPartie").hidden = mode === "entrainement";
+  $("ligneSeries").hidden = mode !== "papier";
+  $("champEcriture").hidden = mode !== "papier";
+  $("ligneManches").hidden = mode !== "buzzer";
 }
 
 $("choixMode").addEventListener("click", (evenement) => {
@@ -330,29 +334,46 @@ export function enregistrerParametres() {
     parSerie: entier("morceauxParSerie"),
     ecoute: entier("dureeEcoute"),
     ecriture: entier("dureeEcriture"),
+    manches: entier("nombreManches"),
   });
 }
 
-["nombreSeries", "morceauxParSerie", "dureeEcoute", "dureeEcriture"].forEach((id) => {
+["nombreSeries", "morceauxParSerie", "dureeEcoute", "dureeEcriture", "nombreManches"].forEach((id) => {
   $(id).addEventListener("change", enregistrerParametres);
 });
 
-// Vérifie joueurs et réglages du mode papier. Renvoie null (après un message) s'ils ne conviennent pas.
-export function verifierPapier() {
+// Joueurs de la partie, ou null (après un message) s'il y en a moins de 2
+function joueursDeLaPartie() {
   const joueurs = lireJoueurs();
   if (joueurs.length < 2) {
     alert("Il faut au moins 2 joueurs : « gérer les joueurs ».");
     return null;
   }
+  return joueurs.map((j) => ({ nom: j.nom, couleur: couleurCss(j.couleur) }));
+}
+
+// Vérifie joueurs et réglages du mode papier. Renvoie null (après un message) s'ils ne conviennent pas.
+export function verifierPapier() {
+  const joueurs = joueursDeLaPartie();
+  if (!joueurs) return null;
   const { series, parSerie, ecoute, ecriture } = lireParametres();
   if (!(series >= 1 && parSerie >= 1 && ecoute >= 5 && ecriture >= 0)) {
     alert("Réglages incorrects : au moins 1 série d'1 morceau, 5 s d'écoute, 0 s d'écriture.");
     return null;
   }
-  return {
-    joueurs: joueurs.map((j) => ({ nom: j.nom, couleur: couleurCss(j.couleur) })),
-    parametres: { series, parSerie, ecoute, ecriture },
-  };
+  return { joueurs, parametres: { series, parSerie, ecoute, ecriture } };
+}
+
+// Vérifie joueurs et réglages du mode buzzer. Renvoie null (après un message) s'ils ne conviennent pas.
+export function verifierBuzzer() {
+  const joueurs = joueursDeLaPartie();
+  if (!joueurs) return null;
+  const { manches, ecoute } = lireParametres();
+  if (!(manches >= 1 && ecoute >= 5)) {
+    alert("Réglages incorrects : au moins 1 manche et 5 s d'écoute.");
+    return null;
+  }
+  return { joueurs, parametres: { manches, ecoute } };
 }
 
 // ===== Lecture des listes des thèmes cochés (à chaque « jouer ») =====
