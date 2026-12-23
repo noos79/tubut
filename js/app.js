@@ -1,6 +1,7 @@
 // =====================================================================
-// TubuT : point d'entrée de l'appli (étapes 1 à 5 du cahier des charges).
-// Ici : passage d'un écran à l'autre, connexion à Spotify, appareil de lecture, bouton « jouer ».
+// TubuT : point d'entrée de l'appli (étapes 1 à 6 du cahier des charges).
+// Ici : passage d'un écran à l'autre, connexion à Spotify, appareil de lecture, bouton « jouer »,
+// « rejouer », reprise d'une partie gardée sur l'appareil.
 // Le reste est rangé par sujet :
 //   commun.js        outils partagés (écrans, journal, mémoire de l'appareil)
 //   reglages.js      thèmes, joueurs, bloc « partie » de la préparation
@@ -13,17 +14,22 @@
 // Attention : tous les imports portent le même « ?v=N » (sinon un fichier serait chargé deux fois).
 // =====================================================================
 
-import * as spotify from "./spotify.js?v=12";
-import { $, montrerPage, noter, essayer } from "./commun.js?v=12";
-import * as reglages from "./reglages.js?v=12";
-import * as papier from "./papier.js?v=12";
-import * as buzzer from "./buzzer.js?v=12";
-import * as entrainement from "./entrainement.js?v=12";
+import * as spotify from "./spotify.js?v=13";
+import { $, montrerPage, noter, essayer, lirePartieSauvee, effacerPartieSauvee } from "./commun.js?v=13";
+import * as reglages from "./reglages.js?v=13";
+import * as papier from "./papier.js?v=13";
+import * as buzzer from "./buzzer.js?v=13";
+import * as entrainement from "./entrainement.js?v=13";
 
 // Partie commencée et pas terminée (une seule à la fois) : le module de son mode, ou null
 function partieEnCours() {
   return [papier, buzzer].find((mode) => mode.partieInachevee()) ?? null;
 }
+
+// Module du mode de la dernière partie lancée (terminée ou non), pour « rejouer »
+let modeDerniere = null;
+
+$("rejouer").addEventListener("click", () => modeDerniere?.rejouer());
 
 // ===== Passage d'un écran à l'autre =====
 
@@ -140,13 +146,43 @@ $("jouer").addEventListener("click", () => essayer(async () => {
     alert(`Il faut ${necessaires} morceaux pour cette partie, les thèmes cochés n'en donnent que ${morceaux.length}.`);
     return;
   }
-  if (mode === "papier") papier.commencerPapier(choix, morceaux);
-  else buzzer.commencerBuzzer(choix, morceaux);
+  if (mode === "papier") {
+    modeDerniere = papier;
+    papier.commencerPapier(choix, morceaux);
+  } else {
+    modeDerniere = buzzer;
+    buzzer.commencerBuzzer(choix, morceaux);
+  }
 }));
+
+// ===== Partie gardée sur l'appareil (page rechargée en pleine partie, §8) =====
+// Elle est remise en place, en pause ; la préparation propose « revenir à la partie »
+// (le temps de vérifier la connexion et l'appareil).
+
+function reprendrePartieSauvee() {
+  const sauvee = lirePartieSauvee();
+  if (!sauvee) return;
+  const mode = { papier, buzzer }[sauvee.mode];
+  try {
+    mode.reprendrePartieSauvee(sauvee.partie);
+  } catch (erreur) {
+    // Sauvegarde illisible (ancienne version de l'appli, données abîmées) : on l'oublie
+    noter(`⚠ partie sauvegardée illisible, effacée (${erreur.message})`);
+    effacerPartieSauvee();
+    return;
+  }
+  modeDerniere = mode;
+  montrerPage("preparation");   // la reprise a pu afficher la vue du jeu en dessous
+  $("revenirPartie").hidden = false;
+  const heure = new Date(sauvee.le).toLocaleString("fr-BE", { dateStyle: "short", timeStyle: "short" });
+  $("etatLecture").textContent = `Partie ${sauvee.mode} en cours (dernier enregistrement : ${heure}) : `
+    + "« revenir à la partie », ou « jouer » pour l'abandonner et en commencer une autre.";
+}
 
 // ===== Démarrage =====
 
 reglages.afficherPreparation();
+reprendrePartieSauvee();
 afficherConnexion();
 await essayer(async () => {
   if (await spotify.terminerConnexion()) noter("connexion réussie");

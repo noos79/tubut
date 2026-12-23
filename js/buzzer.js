@@ -5,11 +5,14 @@
 // La partie se joue en un nombre de manches choisi dans la préparation.
 // =====================================================================
 
-import * as spotify from "./spotify.js?v=12";
-import * as tirage from "./tirage.js?v=12";
-import { $, montrerPage, montrerVue, noter, essayer, expliquer, appareilChoisi, element } from "./commun.js?v=12";
-import { etiquetteJoueur } from "./reglages.js?v=12";
-import { creerMinuteur, garderEcranAllume, libererEcran } from "./minuteur.js?v=12";
+import * as spotify from "./spotify.js?v=13";
+import * as tirage from "./tirage.js?v=13";
+import {
+  $, montrerPage, montrerVue, noter, essayer, expliquer, appareilChoisi, element,
+  sauverPartie, effacerPartieSauvee, dessinerMorceauxJoues,
+} from "./commun.js?v=13";
+import { etiquetteJoueur } from "./reglages.js?v=13";
+import { creerMinuteur, garderEcranAllume, libererEcran } from "./minuteur.js?v=13";
 
 // Temps pendant lequel les choix +1 / +2 / X ignorent tout appui juste après un buzz
 // (doigt qui rebondit), en millisecondes
@@ -28,6 +31,11 @@ const minuteur = creerMinuteur("minuteurBuzzer");
 // }
 
 let partie = null;
+
+// Garde la partie sur l'appareil (commun.js), à chaque manche et à chaque jugement
+function sauver() {
+  sauverPartie("buzzer", partie);
+}
 
 export function commencerBuzzer(reglages, morceaux) {
   partie = {
@@ -66,13 +74,19 @@ function mancheSuivante() {
   partie.phase = "ecoute";
   partie.repondant = null;
   partie.lance = false;
+  sauver();
+  afficherManche();
+  lancerMorceauManche();
+}
+
+// Plateau d'une manche qui n'a pas encore de gagnant, minuteur plein et arrêté
+function afficherManche() {
   $("numeroManche").textContent = `manche ${partie.manche + 1} / ${partie.parametres.manches}`;
   $("reponseBuzzer").hidden = true;
   $("mancheSuivante").hidden = true;
   $("pauseBuzzer").hidden = false;
   minuteur.preparer(partie.parametres.ecoute, finManche);
   dessinerPlateau();
-  lancerMorceauManche();
 }
 
 // Lance le morceau de la manche puis le minuteur. En cas d'échec : tout reste en pause,
@@ -131,6 +145,7 @@ function juger(points) {
   // X : le joueur est écarté jusqu'à la fin de la manche ; les autres peuvent buzzer à nouveau
   manche.elimines.push(j);
   partie.repondant = null;
+  sauver();
   if (manche.elimines.length === partie.joueurs.length) {
     finManche();
     return;
@@ -146,13 +161,19 @@ function juger(points) {
 
 // Fin de manche : bonne réponse, tous écartés, ou temps écoulé. La réponse s'affiche.
 function finManche() {
-  const manche = mancheEnCours();
   const tempsEcoule = partie.phase === "ecoute";   // le minuteur est arrivé à zéro
   minuteur.arreter();
   if (tempsEcoule) essayer(() => spotify.mettreEnPause(appareilChoisi()));
   partie.phase = "finManche";
   partie.repondant = null;
+  sauver();
+  afficherFinManche(tempsEcoule);
+}
 
+// Réponse de la manche et bouton « manche suivante » (ou « classement »)
+function afficherFinManche(tempsEcoule = false) {
+  const manche = mancheEnCours();
+  $("numeroManche").textContent = `manche ${partie.manche + 1} / ${partie.parametres.manches}`;
   if (manche.gagnant !== null) {
     ecrireEtat(`${partie.joueurs[manche.gagnant].nom} +${manche.points}`);
   } else {
@@ -176,12 +197,43 @@ $("mancheSuivante").addEventListener("click", () => {
     mancheSuivante();
     return;
   }
+  terminerPartie();
+});
+
+// ----- Fin de partie (§3.6) : classement, morceaux joués, « rejouer » -----
+
+function terminerPartie() {
   partie.phase = "fin";
   libererEcran();
+  effacerPartieSauvee();   // une partie terminée n'a plus à être reprise
   dessinerClassement($("scoresFinaux"));
+  // Morceaux joués : repère = n° de la manche, complément = gagnant et ses points
+  dessinerMorceauxJoues(partie.manches.map((manche, m) => ({
+    repere: m + 1,
+    morceau: manche.morceau,
+    complement: manche.gagnant === null ? null : etiquetteJoueur({
+      nom: `${partie.joueurs[manche.gagnant].nom} +${manche.points}`,
+      couleur: partie.joueurs[manche.gagnant].couleur,
+    }),
+  })));
+  const restants = tirage.restants(partie.paquet);
+  $("infoRejouer").textContent = `« rejouer » : mêmes joueurs et réglages, avec les ${restants} morceaux pas encore joués.`;
   montrerVue("fin");
   montrerPage("jeu");
-});
+}
+
+// Nouvelle partie avec les morceaux restants du paquet, remélangés (décision du 23/12/2026 :
+// aucun morceau ne revient dans la soirée, et pas besoin de relire les listes)
+export function rejouer() {
+  const necessaires = partie.parametres.manches;
+  const restants = partie.paquet.ordre.slice(partie.paquet.suivant);
+  if (necessaires > restants.length) {
+    alert(`Il ne reste que ${restants.length} morceaux pas encore joués, il en faut ${necessaires}. `
+      + "Changer les réglages, ou « préparation » puis « jouer » pour reprendre tous les morceaux.");
+    return;
+  }
+  commencerBuzzer({ joueurs: partie.joueurs, parametres: partie.parametres }, restants);
+}
 
 // Pause : arrête la musique et le minuteur ; les buzzers ne réagissent plus
 function mettreEnPause() {
@@ -309,7 +361,27 @@ export function partieInachevee() {
 export function abandonnerPartie() {
   minuteur.arreter();
   libererEcran();
+  effacerPartieSauvee();
   partie = null;
+}
+
+// Reprend une partie gardée sur l'appareil (page rechargée), sans rien lancer : on la retrouve
+// par « revenir à la partie ». Manche en cours (écoute ou réponse) : elle recommence au début de
+// son extrait, minuteur plein, en pause (« reprendre » la lance) ; les joueurs écartés le restent.
+// Manche terminée : sa réponse et « manche suivante ».
+export function reprendrePartieSauvee(sauvee) {
+  partie = sauvee;
+  garderEcranAllume();
+  partie.repondant = null;
+  if (partie.phase === "finManche") {
+    afficherFinManche();
+    return;
+  }
+  partie.phase = "ecoute";
+  partie.lance = false;
+  afficherManche();
+  $("pauseBuzzer").textContent = "reprendre";
+  ecrireEtat(`Partie reprise : « reprendre » relance la manche ${partie.manche + 1}.`);
 }
 
 // Met la manche en pause si elle tourne (en quittant le plateau)

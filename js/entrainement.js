@@ -3,9 +3,9 @@
 // Pas de joueurs, pas de minuteur, pas de points.
 // =====================================================================
 
-import * as spotify from "./spotify.js?v=12";
-import * as tirage from "./tirage.js?v=12";
-import { $, montrerPage, montrerVue, essayer, appareilChoisi } from "./commun.js?v=12";
+import * as spotify from "./spotify.js?v=13";
+import * as tirage from "./tirage.js?v=13";
+import { $, montrerPage, montrerVue, essayer, appareilChoisi } from "./commun.js?v=13";
 
 // ===== Entraînement (comme la page de test d'avant) =====
 // Morceau suivant : la réponse précédente est cachée (carré « ? », un trait à la place du titre

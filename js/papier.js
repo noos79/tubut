@@ -4,11 +4,14 @@
 // L'écran reste allumé pendant la partie (minuteur.js).
 // =====================================================================
 
-import * as spotify from "./spotify.js?v=12";
-import * as tirage from "./tirage.js?v=12";
-import { $, montrerPage, montrerVue, noter, essayer, expliquer, appareilChoisi, element } from "./commun.js?v=12";
-import { etiquetteJoueur } from "./reglages.js?v=12";
-import { creerMinuteur, garderEcranAllume, libererEcran } from "./minuteur.js?v=12";
+import * as spotify from "./spotify.js?v=13";
+import * as tirage from "./tirage.js?v=13";
+import {
+  $, montrerPage, montrerVue, noter, essayer, expliquer, appareilChoisi, element,
+  sauverPartie, effacerPartieSauvee, dessinerMorceauxJoues,
+} from "./commun.js?v=13";
+import { etiquetteJoueur } from "./reglages.js?v=13";
+import { creerMinuteur, garderEcranAllume, libererEcran } from "./minuteur.js?v=13";
 
 // Minuteur de l'écoute et du temps d'écriture (minuteur.js)
 const minuteur = creerMinuteur("minuteur");
@@ -23,6 +26,11 @@ const minuteur = creerMinuteur("minuteur");
 // }
 
 let partie = null;
+
+// Garde la partie sur l'appareil (commun.js), à chaque morceau et à chaque point
+function sauver() {
+  sauverPartie("papier", partie);
+}
 
 export function commencerPapier(reglages, morceaux) {
   partie = {
@@ -47,8 +55,6 @@ function commencerSerie() {
   partie.serie++;
   partie.series.push([]);
   partie.rang = -1;
-  montrerVue("ecoute");
-  $("titreEcoute").textContent = `série ${partie.serie + 1} / ${partie.parametres.series}`;
   morceauSuivant();
 }
 
@@ -60,13 +66,21 @@ function morceauSuivant() {
     positionMs: tirage.positionAuHasard(morceau.dureeMs),
     points: partie.joueurs.map(() => 0),
   });
-  $("numeroMorceau").textContent = `${partie.rang + 1} / ${partie.parametres.parSerie}`;
   partie.phase = "ecoute";
   partie.lance = false;
+  sauver();
+  afficherEcoute();
+  lancerMorceauEcoute();
+}
+
+// Vue de l'écoute pour le morceau en cours, minuteur plein
+function afficherEcoute() {
+  montrerVue("ecoute");
+  $("titreEcoute").textContent = `série ${partie.serie + 1} / ${partie.parametres.series}`;
+  $("numeroMorceau").textContent = `${partie.rang + 1} / ${partie.parametres.parSerie}`;
   $("reecouter").disabled = false;
   $("minuteur").classList.remove("ecriture");
   $("minuteur").textContent = partie.parametres.ecoute;
-  lancerMorceauEcoute();
 }
 
 // Lance le morceau en cours à sa position de départ, puis le minuteur.
@@ -146,11 +160,17 @@ $("reecouter").addEventListener("click", () => essayer(async () => {
 
 function commencerCorrection() {
   partie.phase = "correction";
+  partie.corrige = 0;
+  sauver();
+  afficherCorrection();
+}
+
+function afficherCorrection() {
   montrerVue("correction");
   $("titreCorrection").textContent = `correction · série ${partie.serie + 1} / ${partie.parametres.series}`;
   $("serieSuivante").textContent =
     partie.serie + 1 < partie.parametres.series ? "série suivante" : "terminer la partie";
-  afficherReponse(0);
+  afficherReponse(partie.corrige);
   dessinerGrille();
   dessinerScores($("scores"));
 }
@@ -239,6 +259,7 @@ function dessinerGrille() {
         totalS.textContent = totalSerie(serie, j);
         totalP.textContent = totalPartie(j);
         dessinerScores($("scores"));
+        sauver();
       });
       td.append(caseNote);
       ligne.append(td);
@@ -286,11 +307,39 @@ $("serieSuivante").addEventListener("click", () => {
     return;
   }
   if (!confirm("Terminer la partie ? Les points ne seront plus modifiables.")) return;
+  terminerPartie();
+});
+
+// ----- Fin de partie (§3.6) : classement, morceaux joués, « rejouer » -----
+
+function terminerPartie() {
   partie.phase = "fin";
   libererEcran();
+  effacerPartieSauvee();   // une partie terminée n'a plus à être reprise
   montrerVue("fin");
   dessinerScores($("scoresFinaux"));
-});
+  // Morceaux joués : repère « série · n° »
+  const lignes = [];
+  partie.series.forEach((serie, s) => serie.forEach(({ morceau }, rang) => {
+    lignes.push({ repere: `${s + 1} · ${rang + 1}`, morceau, complement: null });
+  }));
+  dessinerMorceauxJoues(lignes);
+  const restants = tirage.restants(partie.paquet);
+  $("infoRejouer").textContent = `« rejouer » : mêmes joueurs et réglages, avec les ${restants} morceaux pas encore joués.`;
+}
+
+// Nouvelle partie avec les morceaux restants du paquet, remélangés (décision du 23/12/2026 :
+// aucun morceau ne revient dans la soirée, et pas besoin de relire les listes)
+export function rejouer() {
+  const necessaires = partie.parametres.series * partie.parametres.parSerie;
+  const restants = partie.paquet.ordre.slice(partie.paquet.suivant);
+  if (necessaires > restants.length) {
+    alert(`Il ne reste que ${restants.length} morceaux pas encore joués, il en faut ${necessaires}. `
+      + "Changer les réglages, ou « préparation » puis « jouer » pour reprendre tous les morceaux.");
+    return;
+  }
+  commencerPapier({ joueurs: partie.joueurs, parametres: partie.parametres }, restants);
+}
 
 // ===== Ce que le reste de l'appli peut demander à la partie =====
 
@@ -303,7 +352,26 @@ export function partieInachevee() {
 export function abandonnerPartie() {
   minuteur.arreter();
   libererEcran();
+  effacerPartieSauvee();
   partie = null;
+}
+
+// Reprend une partie gardée sur l'appareil (page rechargée), sans rien lancer : on la retrouve
+// par « revenir à la partie ». Écoute ou écriture : le morceau en cours recommence du début de
+// son extrait, minuteur plein, en pause (« reprendre » le lance). Correction : là où on en était.
+export function reprendrePartieSauvee(sauvee) {
+  partie = sauvee;
+  garderEcranAllume();
+  if (partie.phase === "correction") {
+    afficherCorrection();
+    return;
+  }
+  partie.phase = "ecoute";
+  partie.lance = false;
+  afficherEcoute();
+  minuteur.preparer(partie.parametres.ecoute, finEcoute);
+  $("pauseEcoute").textContent = "reprendre";
+  $("etatEcoute").textContent = `Partie reprise : « reprendre » relance le morceau ${partie.rang + 1}.`;
 }
 
 // Met la série en pause si elle tourne (en quittant l'écran de jeu)

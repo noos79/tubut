@@ -286,6 +286,32 @@ input:focus, select:focus, textarea:focus {
 .grille .actuelle { background: var(--trait); }
 .grille th.actuelle .numeroColonne { color: var(--accent-2); }
 
+/* ===== Fin de partie : morceaux joués ===== */
+
+/* Une ligne par morceau : repère, titre et artistes, gagnant (buzzer), lien vers Spotify */
+.listeJoues { border-collapse: collapse; width: 100%; }
+
+.listeJoues td {
+  padding: 6px 8px 6px 0;
+  border-bottom: var(--trait-fin) solid var(--trait);
+  vertical-align: middle;
+}
+
+.listeJoues .repere {
+  font-family: var(--police-titre);
+  color: var(--encre-douce);
+  white-space: nowrap;
+}
+
+.titreJoue { color: var(--accent-2); }
+
+/* Lien « spotify » : même allure qu'une action discrète */
+a.action {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
 /* ===== Préparation, thèmes, joueurs ===== */
 
 /* Bouton de choix (mode, thèmes) : enfoncé = cyan plein ; sinon fond noir, contour et texte cyan */

@@ -4,9 +4,9 @@
 // sur l'appareil. Lit aussi le contenu des listes des thèmes cochés, à chaque « jouer ».
 // =====================================================================
 
-import * as spotify from "./spotify.js?v=12";
-import * as tirage from "./tirage.js?v=12";
-import { $, essayer, lireMemoire, ecrireMemoire, nouvelId, element, bouton } from "./commun.js?v=12";
+import * as spotify from "./spotify.js?v=13";
+import * as tirage from "./tirage.js?v=13";
+import { $, essayer, lireMemoire, ecrireMemoire, nouvelId, element, bouton } from "./commun.js?v=13";
 
 // Mémoire de l'appareil (localStorage) : clés préfixées « tubut. »
 const CLE_THEMES = "tubut.themes";

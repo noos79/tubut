@@ -44,12 +44,15 @@ choix pendant la partie, aucune réponse visible avant le moment prévu (l'organ
   dans `js/` un fichier par sujet :
   - `app.js` : point d'entrée ; passage d'un écran à l'autre, connexion, appareils, bouton « jouer » ;
   - `commun.js` : outils partagés (`$`, `montrerPage`, `montrerVue`, journal `noter` / `essayer` /
-    `expliquer`, `appareilChoisi`, mémoire `lireMemoire` / `ecrireMemoire`, `element`, `bouton`) ;
+    `expliquer`, `appareilChoisi`, mémoire `lireMemoire` / `ecrireMemoire`, partie gardée
+    `sauverPartie` / `lirePartieSauvee` / `effacerPartieSauvee`, `dessinerMorceauxJoues`, `element`,
+    `bouton`) ;
   - `reglages.js` : écrans Thèmes et Joueurs, bloc « partie » de la préparation, lecture des listes ;
   - `papier.js` : mode papier (écoute, correction, scores) ; `buzzer.js` : mode buzzer (plateau,
     buzzers, +1 / +2 / X). L'état de chaque partie reste enfermé dans son fichier ; le reste de l'appli
-    passe par les mêmes quatre fonctions dans les deux : `partieInachevee`, `abandonnerPartie`,
-    `mettreEnPauseSiEcoute`, `revenirALaPartie` (`partieEnCours` d'`app.js` trouve la partie en cours) ;
+    passe par les mêmes six fonctions dans les deux : `partieInachevee`, `abandonnerPartie`,
+    `mettreEnPauseSiEcoute`, `revenirALaPartie`, `reprendrePartieSauvee`, `rejouer` (`partieEnCours`
+    d'`app.js` trouve la partie en cours, `modeDerniere` le mode de la dernière partie lancée) ;
   - `minuteur.js` : minuteur (`creerMinuteur(idAffichage)` : `preparer`, `demarrer`, `reprendre`,
     `arreter`, `enPause`) et écran allumé (`garderEcranAllume`, `libererEcran`), pour papier et buzzer ;
   - `entrainement.js` : entraînement ;
@@ -60,7 +63,7 @@ choix pendant la partie, aucune réponse visible avant le moment prévu (l'organ
   peut garder l'ancienne copie d'un module). Augmenter `N` partout à chaque modification du CSS ou du
   JS (un seul numéro commun). **Tous les imports doivent porter exactement le même `N`** : deux adresses
   différentes (`commun.js?v=11` et `commun.js?v=12`) chargeraient deux copies du même fichier, chacune
-  avec ses propres données. Version actuelle : **12**.
+  avec ses propres données. Version actuelle : **13**.
 - Appareils cibles : **tablette Android (Chrome)** pour le jeu ; PC Windows pour les essais.
 
 ## Spotify (vérifié dans la documentation officielle le 20/12/2026)
@@ -209,7 +212,28 @@ Fait :
      réessaie. « préparation » met la manche en pause, « revenir à la partie » y ramène.
    - Limites : le centre se lit depuis le bas seulement ; un +1 / +2 / X donné par erreur ne se corrige
      pas encore (étape 7).
-6. Fin de partie, sauvegarde de la partie en cours.
+6. **(23/12/2026, à tester)** **Fin de partie, sauvegarde de la partie en cours** (§3.6, §8).
+   - **Fin de partie** (`vueFin`, commune aux deux modes) : classement final, puis « préparation »
+     (l'« accueil » du cahier des charges) et **« rejouer »** ; en dessous, les **morceaux joués**
+     (`dessinerMorceauxJoues` : repère « série · n° » en papier, n° de manche en buzzer avec la
+     pastille du gagnant et ses points ; titre, artistes, lien « spotify » vers
+     `open.spotify.com/track/…`, qui ouvre l'application Spotify).
+   - **« rejouer »** (décision du 23/12/2026) : mêmes joueurs, même mode, mêmes réglages, avec les
+     **morceaux restants du paquet**, remélangés : aucun morceau ne revient dans la soirée, et les
+     listes ne sont pas relues. S'il n'en reste pas assez : message (changer les réglages, ou
+     « jouer » depuis la préparation, qui relit tout).
+   - **Sauvegarde** : `tubut.partie` = `{ mode, partie, le }`, l'objet `partie` du mode tel quel
+     (paquet compris), écrit à chaque morceau / manche, à chaque point (correction, +1 / +2 / X) ;
+     effacé à la fin de la partie et à l'abandon. Mémoire pleine : la partie continue sans
+     sauvegarde (message dans le journal).
+   - **Reprise** (page rechargée) : au démarrage, la partie est remise en place **en pause** et la
+     préparation affiche « revenir à la partie » (le temps de vérifier connexion et appareil ;
+     « jouer » l'abandonne après confirmation). Écoute ou écriture (papier), manche en cours
+     (buzzer) : le morceau **recommence au début de son extrait**, minuteur plein, « reprendre » le
+     lance ; joueurs écartés de la manche gardés, joueur en train de répondre oublié (il rebuzze).
+     Correction et fin de manche : là où on en était. Sauvegarde illisible : effacée.
+   - Limites : le temps déjà écoulé d'un morceau est perdu à la reprise ; une partie terminée n'est
+     pas gardée (pas de « rejouer » après un rechargement).
 7. Finitions : annulation de la dernière action (charte et écran allumé : faits).
 
 **Bandeau du titre joué (20/12/2026)** : Android affiche en haut de l'écran un bandeau avec le titre du

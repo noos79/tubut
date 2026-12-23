@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>TubuT</title>
-  <link rel="stylesheet" href="css/charte.css?v=12">
-  <link rel="stylesheet" href="css/style.css?v=12">
+  <link rel="stylesheet" href="css/charte.css?v=13">
+  <link rel="stylesheet" href="css/style.css?v=13">
 </head>
 <body>
   <header>
@@ -199,10 +199,21 @@
       </div>
     </section>
 
-    <!-- Fin de partie : classement final -->
-    <section id="vueFin" class="bloc" hidden>
-      <h2 class="etiquette">classement final</h2>
-      <div class="defilement"><table id="scoresFinaux" class="grille"></table></div>
+    <!-- Fin de partie (papier et buzzer) : classement final, morceaux joués, rejouer -->
+    <section id="vueFin" hidden>
+      <section class="bloc">
+        <h2 class="etiquette">classement final</h2>
+        <div class="defilement"><table id="scoresFinaux" class="grille"></table></div>
+        <p id="infoRejouer" class="info"></p>
+        <div class="ligne">
+          <button class="bouton retourPreparation">préparation</button>
+          <button id="rejouer" class="bouton">rejouer</button>
+        </div>
+      </section>
+      <section class="bloc">
+        <h2 class="etiquette">morceaux joués</h2>
+        <div class="defilement"><table id="morceauxJoues" class="listeJoues"></table></div>
+      </section>
     </section>
   </main>
 
@@ -237,6 +248,6 @@
     <div id="buzzersBas" class="rangeeBuzzers"></div>
   </div>
 
-  <script type="module" src="js/app.js?v=12"></script>
+  <script type="module" src="js/app.js?v=13"></script>
 </body>
 </html>
