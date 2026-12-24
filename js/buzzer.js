@@ -3,16 +3,17 @@
 // répond. Le buzzer appuyé se divise en +1 / +2 / X (barème du mode papier, décision du
 // 22/12/2026) ; après un X, le joueur ne peut plus buzzer jusqu'à la fin de la manche.
 // La partie se joue en un nombre de manches choisi dans la préparation.
+// « annuler » reprend le dernier +1 / +2 / X donné, tant que la manche suivante n'est pas lancée.
 // =====================================================================
 
-import * as spotify from "./spotify.js?v=13";
-import * as tirage from "./tirage.js?v=13";
+import * as spotify from "./spotify.js?v=14";
+import * as tirage from "./tirage.js?v=14";
 import {
   $, montrerPage, montrerVue, noter, essayer, expliquer, appareilChoisi, element,
   sauverPartie, effacerPartieSauvee, dessinerMorceauxJoues,
-} from "./commun.js?v=13";
-import { etiquetteJoueur } from "./reglages.js?v=13";
-import { creerMinuteur, garderEcranAllume, libererEcran } from "./minuteur.js?v=13";
+} from "./commun.js?v=14";
+import { etiquetteJoueur } from "./reglages.js?v=14";
+import { creerMinuteur, garderEcranAllume, libererEcran } from "./minuteur.js?v=14";
 
 // Temps pendant lequel les choix +1 / +2 / X ignorent tout appui juste après un buzz
 // (doigt qui rebondit), en millisecondes
@@ -27,7 +28,9 @@ const minuteur = creerMinuteur("minuteurBuzzer");
 //   paquet (tirage.js), manche (0, 1…),
 //   manches: [ { morceau, positionMs, gagnant (n° du joueur ou null), points (0, 1 ou 2), elimines: [n°] } ],
 //   phase: "ecoute" | "reponse" | "finManche" | "fin",
-//   repondant (n° du joueur qui a buzzé), heureBuzz, lance (le morceau a bien démarré chez Spotify)
+//   repondant (n° du joueur qui a buzzé), heureBuzz, lance (le morceau a bien démarré chez Spotify),
+//   dernierJugement ({ joueur, points } : ce que « annuler » reprend, ou null),
+//   reponseVue (jugement annulé alors que la réponse était déjà affichée)
 // }
 
 let partie = null;
@@ -74,6 +77,8 @@ function mancheSuivante() {
   partie.phase = "ecoute";
   partie.repondant = null;
   partie.lance = false;
+  partie.dernierJugement = null;
+  partie.reponseVue = false;
   sauver();
   afficherManche();
   lancerMorceauManche();
@@ -136,6 +141,7 @@ function juger(points) {
   if (Date.now() - partie.heureBuzz < PROTECTION_APRES_BUZZ) return;
   const manche = mancheEnCours();
   const j = partie.repondant;
+  partie.dernierJugement = { joueur: j, points };
   if (points > 0) {
     manche.gagnant = j;
     manche.points = points;
@@ -146,7 +152,8 @@ function juger(points) {
   manche.elimines.push(j);
   partie.repondant = null;
   sauver();
-  if (manche.elimines.length === partie.joueurs.length) {
+  // Plus personne pour répondre, ou réponse déjà vue par tous (jugement annulé) : manche finie
+  if (manche.elimines.length === partie.joueurs.length || partie.reponseVue) {
     finManche();
     return;
   }
@@ -158,6 +165,41 @@ function juger(points) {
   ecrireEtat("à vos buzzers !");
   dessinerPlateau();
 }
+
+// Annule le dernier +1 / +2 / X (appui par erreur) : le joueur se retrouve devant ses trois choix.
+// Après un X, la manche continuait : musique et minuteur s'arrêtent. Si la réponse était déjà
+// affichée, elle le reste, et un X terminera la manche (les autres l'ont vue).
+function annulerJugement() {
+  if (!annulationPossible()) return;
+  const manche = mancheEnCours();
+  const { joueur } = partie.dernierJugement;
+  if (partie.phase === "finManche") partie.reponseVue = true;
+  if (!minuteur.enPause) {
+    minuteur.arreter();
+    essayer(() => spotify.mettreEnPause(appareilChoisi()));
+  }
+  manche.gagnant = null;
+  manche.points = 0;
+  manche.elimines = manche.elimines.filter((j) => j !== joueur);
+  partie.dernierJugement = null;
+  partie.phase = "reponse";
+  partie.repondant = joueur;
+  partie.heureBuzz = Date.now();   // même protection contre un double appui qu'après un buzz
+  // Réponse déjà vue : on ne garde que le prochain jugement. Si la page se recharge avant, on
+  // retrouve la fin de manche d'avant l'annulation, et non une manche à rejouer.
+  if (!partie.reponseVue) sauver();
+  $("pauseBuzzer").hidden = true;
+  $("mancheSuivante").hidden = true;
+  ecrireEtat(`annulé : ${partie.joueurs[joueur].nom} répond…`);
+  dessinerPlateau();
+}
+
+// Il y a un jugement à annuler, et personne n'est en train de répondre
+function annulationPossible() {
+  return Boolean(partie.dernierJugement) && (partie.phase === "ecoute" || partie.phase === "finManche");
+}
+
+$("annulerJugement").addEventListener("click", annulerJugement);
 
 // Fin de manche : bonne réponse, tous écartés, ou temps écoulé. La réponse s'affiche.
 function finManche() {
@@ -281,6 +323,13 @@ function dessinerPlateau() {
   });
   if (partie.joueurs.length % 2 === 1) $("buzzersHaut").append(element("div", "", "buzzer vide"));
   dessinerScoresManche();
+  // « annuler » dit ce qu'il annule : « annuler +1 », « annuler X »
+  const annulable = annulationPossible();
+  $("annulerJugement").hidden = !annulable;
+  if (annulable) {
+    const { points } = partie.dernierJugement;
+    $("annulerJugement").textContent = `annuler ${points > 0 ? `+${points}` : "X"}`;
+  }
 }
 
 function dessinerBuzzer(joueur, j) {
@@ -379,6 +428,7 @@ export function reprendrePartieSauvee(sauvee) {
   }
   partie.phase = "ecoute";
   partie.lance = false;
+  partie.dernierJugement = null;   // la manche recommence : plus rien à annuler
   afficherManche();
   $("pauseBuzzer").textContent = "reprendre";
   ecrireEtat(`Partie reprise : « reprendre » relance la manche ${partie.manche + 1}.`);

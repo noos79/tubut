@@ -14,12 +14,12 @@
 // Attention : tous les imports portent le même « ?v=N » (sinon un fichier serait chargé deux fois).
 // =====================================================================
 
-import * as spotify from "./spotify.js?v=13";
-import { $, montrerPage, noter, essayer, lirePartieSauvee, effacerPartieSauvee } from "./commun.js?v=13";
-import * as reglages from "./reglages.js?v=13";
-import * as papier from "./papier.js?v=13";
-import * as buzzer from "./buzzer.js?v=13";
-import * as entrainement from "./entrainement.js?v=13";
+import * as spotify from "./spotify.js?v=14";
+import { $, montrerPage, noter, essayer, lirePartieSauvee, effacerPartieSauvee } from "./commun.js?v=14";
+import * as reglages from "./reglages.js?v=14";
+import * as papier from "./papier.js?v=14";
+import * as buzzer from "./buzzer.js?v=14";
+import * as entrainement from "./entrainement.js?v=14";
 
 // Partie commencée et pas terminée (une seule à la fois) : le module de son mode, ou null
 function partieEnCours() {

@@ -63,7 +63,7 @@ choix pendant la partie, aucune réponse visible avant le moment prévu (l'organ
   peut garder l'ancienne copie d'un module). Augmenter `N` partout à chaque modification du CSS ou du
   JS (un seul numéro commun). **Tous les imports doivent porter exactement le même `N`** : deux adresses
   différentes (`commun.js?v=11` et `commun.js?v=12`) chargeraient deux copies du même fichier, chacune
-  avec ses propres données. Version actuelle : **13**.
+  avec ses propres données. Version actuelle : **14**.
 - Appareils cibles : **tablette Android (Chrome)** pour le jeu ; PC Windows pour les essais.
 
 ## Spotify (vérifié dans la documentation officielle le 20/12/2026)
@@ -210,8 +210,8 @@ Fait :
      après la dernière (`vueFin`, rang, joueur, points ; ex aequo = même rang).
    - « pause » arrête musique et minuteur (buzzers éteints) ; échec du lancement : « reprendre »
      réessaie. « préparation » met la manche en pause, « revenir à la partie » y ramène.
-   - Limites : le centre se lit depuis le bas seulement ; un +1 / +2 / X donné par erreur ne se corrige
-     pas encore (étape 7).
+   - Limites : le centre se lit depuis le bas seulement ; un +1 / +2 / X donné par erreur se corrige
+     par « annuler » (étape 7).
 6. **(23/12/2026, à tester)** **Fin de partie, sauvegarde de la partie en cours** (§3.6, §8).
    - **Fin de partie** (`vueFin`, commune aux deux modes) : classement final, puis « préparation »
      (l'« accueil » du cahier des charges) et **« rejouer »** ; en dessous, les **morceaux joués**
@@ -234,7 +234,15 @@ Fait :
      Correction et fin de manche : là où on en était. Sauvegarde illisible : effacée.
    - Limites : le temps déjà écoulé d'un morceau est perdu à la reprise ; une partie terminée n'est
      pas gardée (pas de « rejouer » après un rechargement).
-7. Finitions : annulation de la dernière action (charte et écran allumé : faits).
+7. **(24/12/2026, à tester)** Finitions : **annulation de la dernière action** (charte et écran allumé :
+   déjà faits). Mode buzzer seulement (en papier, on retouche la case de la grille).
+   - Bouton « annuler +1 / +2 / X » au centre du plateau (`annulerJugement`), visible après un jugement
+     (`dernierJugement`), jusqu'au buzz suivant ou à la manche suivante. Le joueur se retrouve devant
+     +1 / +2 / X ; musique et minuteur s'arrêtent s'ils tournaient.
+   - **Réponse déjà affichée** (`reponseVue`) : elle reste visible, et un X **termine la manche** au lieu
+     de relancer la musique, puisque tout le monde a vu la réponse.
+   - Limites : un seul jugement en arrière, dans la manche en cours ; pas d'annulation d'un buzz ; les
+     secondes écoulées entre le X et son annulation ne sont pas rendues.
 
 **Bandeau du titre joué (20/12/2026)** : Android affiche en haut de l'écran un bandeau avec le titre du
 morceau joué par Spotify (on voit la réponse). **Constaté sur le téléphone, pas sur la tablette** (21/12/2026) :

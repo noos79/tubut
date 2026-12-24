@@ -2,7 +2,7 @@
 // MINUTEUR ET ÉCRAN ALLUMÉ, partagés par le mode papier et le mode buzzer.
 // =====================================================================
 
-import { $, noter } from "./commun.js?v=13";
+import { $, noter } from "./commun.js?v=14";
 
 // ===== Minuteur =====
 // Il compte à partir de l'heure de fin prévue (plus juste qu'un simple « moins une seconde »).

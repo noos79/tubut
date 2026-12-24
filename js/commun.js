@@ -3,7 +3,7 @@
 // mémoire de l'appareil, appareil de lecture choisi.
 // =====================================================================
 
-import * as spotify from "./spotify.js?v=13";
+import * as spotify from "./spotify.js?v=14";
 
 export const $ = (id) => document.getElementById(id);
 

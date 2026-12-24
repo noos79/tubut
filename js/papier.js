@@ -4,14 +4,14 @@
 // L'écran reste allumé pendant la partie (minuteur.js).
 // =====================================================================
 
-import * as spotify from "./spotify.js?v=13";
-import * as tirage from "./tirage.js?v=13";
+import * as spotify from "./spotify.js?v=14";
+import * as tirage from "./tirage.js?v=14";
 import {
   $, montrerPage, montrerVue, noter, essayer, expliquer, appareilChoisi, element,
   sauverPartie, effacerPartieSauvee, dessinerMorceauxJoues,
-} from "./commun.js?v=13";
-import { etiquetteJoueur } from "./reglages.js?v=13";
-import { creerMinuteur, garderEcranAllume, libererEcran } from "./minuteur.js?v=13";
+} from "./commun.js?v=14";
+import { etiquetteJoueur } from "./reglages.js?v=14";
+import { creerMinuteur, garderEcranAllume, libererEcran } from "./minuteur.js?v=14";
 
 // Minuteur de l'écoute et du temps d'écriture (minuteur.js)
 const minuteur = creerMinuteur("minuteur");
